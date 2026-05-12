@@ -3,26 +3,7 @@
     <editor-bookmarks xmlns="http://www.netbeans.org/ns/editor-bookmarks/2" lastBookmarkId="0"/>
     <open-files xmlns="http://www.netbeans.org/ns/projectui-open-files/2">
         <group>
-            <file>file:/Users/namishraniga/Downloads/SystemServiceDesk/src/sds/main/Main.java</file>
-            <file>file:/Users/namishraniga/Downloads/SystemServiceDesk/src/sds/enums/Priority.java</file>
-            <file>file:/Users/namishraniga/Downloads/SystemServiceDesk/src/sds/enums/TicketStatus.java</file>
-            <file>file:/Users/namishraniga/Downloads/SystemServiceDesk/src/sds/model/Admin.java</file>
-            <file>file:/Users/namishraniga/Downloads/SystemServiceDesk/src/sds/model/Agent.java</file>
-            <file>file:/Users/namishraniga/Downloads/SystemServiceDesk/src/sds/model/Article.java</file>
-            <file>file:/Users/namishraniga/Downloads/SystemServiceDesk/src/sds/model/ChangeRequest.java</file>
-            <file>file:/Users/namishraniga/Downloads/SystemServiceDesk/src/sds/model/Employee.java</file>
-            <file>file:/Users/namishraniga/Downloads/SystemServiceDesk/src/sds/model/Incident.java</file>
-            <file>file:/Users/namishraniga/Downloads/SystemServiceDesk/src/sds/model/KnowledgeBase.java</file>
-            <file>file:/Users/namishraniga/Downloads/SystemServiceDesk/src/sds/model/Problem.java</file>
-            <file>file:/Users/namishraniga/Downloads/SystemServiceDesk/src/sds/model/SLA.java</file>
-            <file>file:/Users/namishraniga/Downloads/SystemServiceDesk/src/sds/model/ServiceRequest.java</file>
-            <file>file:/Users/namishraniga/Downloads/SystemServiceDesk/src/sds/model/Ticket.java</file>
-            <file>file:/Users/namishraniga/Downloads/SystemServiceDesk/src/sds/model/TicketHistory.java</file>
-            <file>file:/Users/namishraniga/Downloads/SystemServiceDesk/src/sds/model/User.java</file>
-            <file>file:/Users/namishraniga/Downloads/SystemServiceDesk/src/sds/service/FileService.java</file>
-            <file>file:/Users/namishraniga/Downloads/SystemServiceDesk/src/sds/service/TicketService.java</file>
-            <file>file:/Users/namishraniga/Downloads/SystemServiceDesk/src/sds/service/UserService.java</file>
-            <file>file:/Users/namishraniga/Downloads/SystemServiceDesk/src/sds/ui/ConsoleUI.java</file>
+            <file>file:/Users/sameerfarhan/Documents/GitHub/IT_Service_DESK_SYSTEM/SystemServiceDesk/src/sds/main/Main.java</file>
         </group>
     </open-files>
 </project-private>
