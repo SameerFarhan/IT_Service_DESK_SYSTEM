@@ -1,8 +1,17 @@
 package sds.model;
 
 public class Agent extends User {
-    public Agent(int id, String name, String password) {
-        super(id, name, password);
+    
+    private String specialty;
+    
+    
+    public Agent(int id, String name, String password, String email, String specialty) {
+        super(id, name, password, email);
+        this.specialty = specialty;
+    }
+    
+    public String getSpecialty() { 
+        return specialty != null ? specialty : "General"; 
     }
 
     @Override

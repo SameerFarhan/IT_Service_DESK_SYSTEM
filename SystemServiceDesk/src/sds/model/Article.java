@@ -1,25 +1,21 @@
 package sds.model;
 
 public class Article {
+    private int id;
     private String title;
     private String content;
+    private String category;
 
-    public Article(String title, String content) {
+    public Article(int id, String title, String content, String category) {
+        this.id = id;
         this.title = title;
         this.content = content;
+        this.category = category;
     }
-
+    public int getId()         { return id; }
     public String getTitle() { return title; }
     public String getContent() { return content; }
+    public String getCategory(){ return category; }
 
-    public void display() {
-        System.out.println("\n╔══════════════════════════════════════════════════════╗");
-        System.out.printf( "║  %-52s║%n", title);
-        System.out.println("╠══════════════════════════════════════════════════════╣");
-        // Print each line of content padded inside the box
-        for (String line : content.split("\n")) {
-            System.out.printf("║  %-52s║%n", line);
-        }
-        System.out.println("╚══════════════════════════════════════════════════════╝");
-    }
+    
 }
