@@ -47,4 +47,134 @@ public class Theme {
     }
     public static JLabel label(String text) { return label(text, FONT_BODY, TEXT); }
     public static JLabel muted(String text) { return label(text, FONT_SMALL, TEXT_MUTE); }
+    
+        // ── Inputs ────────────────────────────────────────────────────────────────
+    public static JTextField field() {
+        JTextField f = new JTextField();
+        styleInput(f);
+        return f;
+    }
+
+    public static JPasswordField passwordField() {
+        JPasswordField f = new JPasswordField();
+        styleInput(f);
+        return f;
+    }
+
+    private static void styleInput(JTextField f) {
+        f.setFont(FONT_BODY);
+        f.setBackground(BG);
+        f.setForeground(TEXT);
+        f.setCaretColor(ACCENT);
+        f.setBorder(new CompoundBorder(
+            new LineBorder(BORDER, 1, true),
+            new EmptyBorder(8, 12, 8, 12)
+        ));
+        f.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
+        // Focus highlight
+        f.addFocusListener(new FocusAdapter() {
+            public void focusGained(FocusEvent e) {
+                f.setBorder(new CompoundBorder(
+                    new LineBorder(ACCENT_DIM, 1, true),
+                    new EmptyBorder(8, 12, 8, 12)));
+            }
+            public void focusLost(FocusEvent e) {
+                f.setBorder(new CompoundBorder(
+                    new LineBorder(BORDER, 1, true),
+                    new EmptyBorder(8, 12, 8, 12)));
+            }
+        });
+    }
+
+    public static JTextArea textArea(int rows) {
+        JTextArea ta = new JTextArea(rows, 0);
+        ta.setFont(FONT_BODY);
+        ta.setBackground(BG);
+        ta.setForeground(TEXT);
+        ta.setCaretColor(ACCENT);
+        ta.setLineWrap(true);
+        ta.setWrapStyleWord(true);
+        ta.setBorder(new CompoundBorder(
+            new LineBorder(BORDER, 1, true),
+            new EmptyBorder(8, 10, 8, 10)
+        ));
+        return ta;
+    }
+
+    public static <T> JComboBox<T> combo(T[] items) {
+        JComboBox<T> c = new JComboBox<>(items);
+        c.setFont(FONT_BODY);
+        c.setBackground(SURFACE2);
+        c.setForeground(TEXT);
+        c.setMaximumRowCount(10);
+        c.setBorder(new LineBorder(BORDER, 1));
+
+        c.setRenderer(new DefaultListCellRenderer() {
+            @Override
+            public Component getListCellRendererComponent(JList<?> list, Object value,
+                    int index, boolean isSelected, boolean cellHasFocus) {
+                JLabel lbl = (JLabel) super.getListCellRendererComponent(
+                    list, value, index, isSelected, cellHasFocus);
+                lbl.setFont(FONT_BODY);
+                lbl.setBorder(new EmptyBorder(6, 12, 6, 12));
+                if (isSelected) {
+                    lbl.setBackground(ACCENT_DIM);
+                    lbl.setForeground(Color.WHITE);
+                } else {
+                    lbl.setBackground(index == -1 ? SURFACE2 : new Color(22, 27, 34));
+                    lbl.setForeground(TEXT);
+                }
+                return lbl;
+            }
+        });
+
+        // Popup list colours
+        Object child = c.getAccessibleContext().getAccessibleChild(0);
+        if (child instanceof javax.accessibility.Accessible) {
+            try {
+                java.lang.reflect.Field f = c.getClass().getDeclaredField("popup");
+            } catch (Exception ignored) {}
+        }
+        return c;
+    }
+
+    // ── Buttons ───────────────────────────────────────────────────────────────
+    public static JButton button(String text, Color bg) {
+        JButton b = new JButton(text);
+        b.setFont(FONT_BOLD);
+        b.setBackground(bg);
+        b.setForeground(Color.WHITE);
+        b.setFocusPainted(false);
+        b.setBorderPainted(false);
+        b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        b.setBorder(new EmptyBorder(9, 18, 9, 18));
+        b.addMouseListener(new MouseAdapter() {
+            final Color orig = bg;
+            public void mouseEntered(MouseEvent e) { b.setBackground(orig.brighter()); }
+            public void mouseExited(MouseEvent e)  { b.setBackground(orig); }
+        });
+        return b;
+    }
+
+    public static JButton primaryBtn(String text) { return button(text, ACCENT_DIM); }
+    public static JButton successBtn(String text) { return button(text, new Color(35, 134, 54)); }
+    public static JButton dangerBtn(String text)  { return button(text, new Color(185, 40, 40)); }
+
+    public static JButton ghostBtn(String text) {
+        JButton b = new JButton(text);
+        b.setFont(FONT_BODY);
+        b.setBackground(SURFACE2);
+        b.setForeground(TEXT_MUTE);
+        b.setFocusPainted(false);
+        b.setBorder(new CompoundBorder(
+            new LineBorder(BORDER, 1, true),
+            new EmptyBorder(7, 14, 7, 14)
+        ));
+        b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        b.addMouseListener(new MouseAdapter() {
+            public void mouseEntered(MouseEvent e) { b.setBackground(BORDER); b.setForeground(TEXT); }
+            public void mouseExited(MouseEvent e)  { b.setBackground(SURFACE2); b.setForeground(TEXT_MUTE); }
+        });
+        return b;
+    }
 }
