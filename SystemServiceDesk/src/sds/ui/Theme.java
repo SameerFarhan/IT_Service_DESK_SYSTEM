@@ -185,4 +185,23 @@ public class Theme {
         });
         return b;
     }
+    
+    // ── Table ─────────────────────────────────────────────────────────────────
+    public static void styleTable(JTable t) {
+        t.setFont(FONT_BODY);
+        t.setBackground(SURFACE);
+        t.setForeground(TEXT);
+        t.setSelectionBackground(SURFACE);
+        t.setSelectionForeground(ACCENT);
+        t.setRowHeight(38);
+        t.setShowHorizontalLines(true);
+        t.setShowVerticalLines(false);
+        t.setGridColor(BORDER);
+        t.setFillsViewportHeight(null);
+        t.setIntercellSpacing(new Dimension(0, 0));
+        t.setAutoCreateRowSorter(true)
+                
+        
+    
+    
 }
