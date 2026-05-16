@@ -14,6 +14,14 @@ import java.awt.event.*;
  *
  * @author namishraniga
  */
+
+/**
+ * Design system for the IT Service Desk UI.
+ *
+ * Contains all colour constants, font constants, and factory methods
+ * used by every panel and frame in the application. Changing a value
+ * here instantly updates the entire UI.
+ */
 public class Theme {
     
     private Theme() {}
