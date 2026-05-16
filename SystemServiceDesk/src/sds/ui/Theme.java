@@ -30,4 +30,21 @@ public class Theme {
     public static final Color SUCCESS      = new Color( 63, 185,  80);
     public static final Color DANGER       = new Color(248,  81,  73);
     public static final Color WARNING      = new Color(210, 153,  34);
+
+     // ── Fonts ─────────────────────────────────────────────────────────────────
+    public static final Font FONT_TITLE = new Font("Segoe UI", Font.BOLD,  20);
+    public static final Font FONT_H2    = new Font("Segoe UI", Font.BOLD,  15);
+    public static final Font FONT_BODY  = new Font("Segoe UI", Font.PLAIN, 13);
+    public static final Font FONT_SMALL = new Font("Segoe UI", Font.PLAIN, 11);
+    public static final Font FONT_BOLD  = new Font("Segoe UI", Font.BOLD,  13);
+    public static final Font FONT_MONO  = new Font("Consolas",  Font.PLAIN, 12);
+    
+    // ── Labels ────────────────────────────────────────────────────────────────
+    public static JLabel label(String text, Font font, Color color) {
+        JLabel l = new JLabel(text);
+        l.setFont(font); l.setForeground(color);
+        return l;
+    }
+    public static JLabel label(String text) { return label(text, FONT_BODY, TEXT); }
+    public static JLabel muted(String text) { return label(text, FONT_SMALL, TEXT_MUTE); }
 }
