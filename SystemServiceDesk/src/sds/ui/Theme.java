@@ -211,14 +211,50 @@ public class Theme {
         t.setDefaultRenderer(Object.class, new DefaultTableCellRenderer() {
             @Override
             public Component getTableCellRendererComponent(JTable tbl, Object val,
-                    boolean sel, boolean focus, int row, int col) {
-                super.getTableCellRendererComponent(tbl, val, sel, focus, row, col);
-                String s = val == null ? "" : val.toString();
-                setBackground(sel ? SURFACE2 : (row % 2 == 0 ? SURFACE : new Color(25, 31, 40)));
-                setForeground(sel ? ACCENT : colorForCell(s));
-                setBorder(new EmptyBorder(0, 12, 0, 12));
-                setFont(FONT_BODY);
-                return this;
+            boolean sel, boolean focus, int row, int col) {
+            super.getTableCellRendererComponent(tbl, val, sel, focus, row, col);
+            setBackground(sel ? SURFACE2 : (row % 2 == 0 ? SURFACE : new Color(25, 31, 40)));
+            setForeground(sel ? ACCENT : colorForCell(s));
+           setBorder(new EmptyBorder(0, 12, 0, 12));
+            setFont(FONT_BODY);
+            return this;
     
+            private Color colorForCell(String s) {
+              return switch (s) {
+                    case "HIGH"        -> DANGER;
+                    case "MEDIUM"      -> WARNING;
+                    case "LOW"         -> SUCCESS;
+                    case "OPEN"        -> DANGER;
+                    case "IN PROGRESS" -> WARNING;
+                    case "RESOLVED"    -> SUCCESS;
+                    case "CLOSED"      -> TEXT_MUTE;
+                    default            -> TEXT;
+                };
+            }
+        });
+    }
+
+    // ── Layout helpers ────────────────────────────────────────────────────────
+    public static JScrollPane scrollPane(Component c) {
+        JScrollPane sp = new JScrollPane(c);
+        sp.setBackground(SURFACE);
+        sp.getViewport().setBackground(SURFACE);
+        sp.setBorder(new LineBorder(BORDER, 1));
+        return sp;
+    }
     
+    public static JPanel pageHeader(String title, String subtitle) {
+        JPanel p = new JPanel();
+        p.setBackground(BG);
+        p.setLayout(new BoxLayout(p, BoxLayout.Y_AXIS));
+        p.setBorder(new EmptyBorder(24, 28, 16, 28));
+        JLabel t = label(title, FONT_TITLE, TEXT);
+        t.setAlignmentX(Component.LEFT_ALIGNMENT);
+        JLabel s = label(subtitle, FONT_SMALL, TEXT_MUTE);
+        s.setAlignmentX(Component.LEFT_ALIGNMENT);
+        p.add(t); p.add(vgap(3)); p.add(s);
+        return p;
+    }
+            
+}    
 }
