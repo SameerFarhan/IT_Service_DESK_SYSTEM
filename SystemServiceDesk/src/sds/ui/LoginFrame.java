@@ -60,3 +60,43 @@ public class LoginFrame extends JFrame {
         JLabel title = Theme.label("IT Service Desk", Theme.FONT_TITLE, Theme.TEXT);
         title.setHorizontalAlignment(SwingConstants.CENTER);
         card.add(title, c);
+
+
+        // ── Subtitle ──────────────────────────────────────────────────────────
+        c.gridy++; c.insets = new Insets(4, 0, 0, 0);
+        JLabel sub = Theme.muted("Secure Employee Portal");
+        sub.setHorizontalAlignment(SwingConstants.CENTER);
+        card.add(sub, c);
+
+        // ── Divider ───────────────────────────────────────────────────────────
+        c.gridy++; c.insets = new Insets(22, 0, 0, 0);
+        JSeparator sep = new JSeparator();
+        sep.setForeground(Theme.BORDER);
+        card.add(sep, c);
+
+        // ── Username label — left-aligned naturally by HORIZONTAL fill ────────
+        c.gridy++; c.insets = new Insets(20, 0, 0, 0);
+        card.add(Theme.label("Username", Theme.FONT_BOLD, Theme.TEXT_MUTE), c);
+
+        // ── Username field ────────────────────────────────────────────────────
+        c.gridy++; c.insets = new Insets(5, 0, 0, 0);
+        tfUser = Theme.field();
+        card.add(tfUser, c);
+
+        // ── Password label ────────────────────────────────────────────────────
+        c.gridy++; c.insets = new Insets(16, 0, 0, 0);
+        card.add(Theme.label("Password", Theme.FONT_BOLD, Theme.TEXT_MUTE), c);
+
+        // ── Password field ────────────────────────────────────────────────────
+        c.gridy++; c.insets = new Insets(5, 0, 0, 0);
+        tfPass = Theme.passwordField();
+        card.add(tfPass, c);
+
+        // ── Error / status line ───────────────────────────────────────────────
+        c.gridy++; c.insets = new Insets(6, 0, 0, 0);
+        lblStatus = new JLabel(" ");
+        lblStatus.setFont(Theme.FONT_SMALL);
+        lblStatus.setForeground(Theme.DANGER);
+        card.add(lblStatus, c);
+
+
