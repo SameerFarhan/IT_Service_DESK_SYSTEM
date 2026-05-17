@@ -32,6 +32,9 @@ public class LoginFrame extends JFrame {
         
 
     private JPanel buildCard() {
+        // GridBagLayout guarantees every row is exactly the same width —
+        // the root cause of the previous misalignment was BoxLayout's
+        // inconsistent handling of mixed CENTER/LEFT alignment components.
         JPanel card = new JPanel(new GridBagLayout());
         card.setBackground(Theme.SURFACE);
         card.setBorder(new CompoundBorder(
@@ -46,4 +49,14 @@ public class LoginFrame extends JFrame {
         c.gridx   = 0;
         c.gridy   = 0;
 
+        // ── Logo ──────────────────────────────────────────────────────────────
+        c.insets = new Insets(0, 0, 0, 0);
+        JLabel icon = new JLabel("\uD83D\uDDB5", SwingConstants.CENTER);
+        icon.setFont(new Font("Segoe UI Emoji", Font.PLAIN, 42));
+        card.add(icon, c);
 
+        // ── Title ─────────────────────────────────────────────────────────────
+        c.gridy++; c.insets = new Insets(8, 0, 0, 0);
+        JLabel title = Theme.label("IT Service Desk", Theme.FONT_TITLE, Theme.TEXT);
+        title.setHorizontalAlignment(SwingConstants.CENTER);
+        card.add(title, c);
