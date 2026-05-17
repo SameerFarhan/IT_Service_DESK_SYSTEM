@@ -255,6 +255,36 @@ public class Theme {
         p.add(t); p.add(vgap(3)); p.add(s);
         return p;
     }
-            
+    
+    
+    public static JPanel card() {
+        JPanel p = new JPanel();
+        p.setBackground(SURFACE);
+        p.setBorder(new CompoundBorder(
+            new LineBorder(BORDER, 1, true),
+            new EmptyBorder(16, 20, 16, 20)
+        ));
+        return p;
+    }
+
+    public static JSeparator separator() {
+        JSeparator s = new JSeparator();
+        s.setForeground(BORDER);
+        s.setMaximumSize(new Dimension(Integer.MAX_VALUE, 1));
+        return s;
+    }
+
+    public static Color statusColor(String status) {
+        if (status == null) return TEXT_MUTE;
+        return switch (status) {
+            case "OPEN"        -> DANGER;
+            case "IN_PROGRESS" -> WARNING;
+            case "RESOLVED"    -> SUCCESS;
+            case "CLOSED"      -> TEXT_MUTE;
+            default            -> TEXT;
+        };
+    }
+    
+    
 }    
 }
