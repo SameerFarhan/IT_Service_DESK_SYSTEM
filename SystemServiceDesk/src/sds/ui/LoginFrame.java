@@ -29,5 +29,21 @@ public class LoginFrame extends JFrame {
         getContentPane().setBackground(Theme.BG);
         setLayout(new GridBagLayout());
         add(buildCard());
-    }
+        
+
+    private JPanel buildCard() {
+        JPanel card = new JPanel(new GridBagLayout());
+        card.setBackground(Theme.SURFACE);
+        card.setBorder(new CompoundBorder(
+            new LineBorder(Theme.BORDER, 1, true),
+            new EmptyBorder(40, 48, 40, 48)
+        ));
+        card.setPreferredSize(new Dimension(380, 460));
+
+        GridBagConstraints c = new GridBagConstraints();
+        c.fill    = GridBagConstraints.HORIZONTAL;  // every row stretches full width
+        c.weightx = 1.0;
+        c.gridx   = 0;
+        c.gridy   = 0;
+
 
