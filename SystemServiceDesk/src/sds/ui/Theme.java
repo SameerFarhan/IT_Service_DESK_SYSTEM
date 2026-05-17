@@ -285,6 +285,55 @@ public class Theme {
         };
     }
     
+ 
+    
+    
+    
+    public static Component vgap(int h) { return Box.createVerticalStrut(h); }
+    public static Component hgap(int w) { return Box.createHorizontalStrut(w); }
+
+    // ── Global UIManager defaults ─────────────────────────────────────────────
+    public static void globalDefaults() {
+        UIManager.put("OptionPane.background",         SURFACE);
+        UIManager.put("Panel.background",              SURFACE);
+        UIManager.put("OptionPane.messageForeground",  TEXT);
+        UIManager.put("Button.background",             ACCENT_DIM);
+        UIManager.put("Button.foreground",             Color.WHITE);
+        UIManager.put("ComboBox.background",           SURFACE2);
+        UIManager.put("ComboBox.foreground",           TEXT);
+        UIManager.put("ComboBox.selectionBackground",  ACCENT_DIM);
+        UIManager.put("ComboBox.selectionForeground",  Color.WHITE);
+        UIManager.put("ComboBox.buttonBackground",     SURFACE2);
+        UIManager.put("List.background",               BG);
+        UIManager.put("List.foreground",               TEXT);
+        UIManager.put("List.selectionBackground",      ACCENT_DIM);
+        UIManager.put("List.selectionForeground",      Color.WHITE);
+        UIManager.put("ScrollBar.background",          SURFACE);
+        UIManager.put("ScrollBar.thumb",               BORDER);
+        UIManager.put("ScrollBar.track",               SURFACE);
+        UIManager.put("TextField.background",          BG);
+        UIManager.put("TextField.foreground",          TEXT);
+        UIManager.put("TextArea.background",           BG);
+        UIManager.put("TextArea.foreground",           TEXT);
+        UIManager.put("PasswordField.background",      BG);
+        UIManager.put("PasswordField.foreground",      TEXT);
+        UIManager.put("ScrollPane.background",         SURFACE);
+        UIManager.put("Viewport.background",           SURFACE);
+        UIManager.put("SplitPane.background",          BG);
+        UIManager.put("SplitPane.dividerSize",         1);
+        UIManager.put("Label.foreground",              TEXT);
+        UIManager.put("CheckBox.background",           SURFACE);
+        UIManager.put("CheckBox.foreground",           TEXT);
+        UIManager.put("PopupMenu.background",          BG);
+        UIManager.put("PopupMenu.foreground",          TEXT);
+        UIManager.put("MenuItem.background",           BG);
+        UIManager.put("MenuItem.foreground",           TEXT);
+        UIManager.put("MenuItem.selectionBackground",  ACCENT_DIM);
+        UIManager.put("MenuItem.selectionForeground",  Color.WHITE);
+    }
+}
+
+    
     
 }    
 }
