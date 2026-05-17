@@ -201,7 +201,24 @@ public class Theme {
         t.setIntercellSpacing(new Dimension(0, 0));
         t.setAutoCreateRowSorter(true)
                 
-        
+                JTableHeader h = t.getTableHeader();
+        h.setBackground(SURFACE2);
+        h.setForeground(TEXT_MUTE);
+        h.setFont(FONT_BOLD);
+        h.setBorder(new MatteBorder(0, 0, 1, 0, BORDER));
+        h.setReorderingAllowed(false);
+
+        t.setDefaultRenderer(Object.class, new DefaultTableCellRenderer() {
+            @Override
+            public Component getTableCellRendererComponent(JTable tbl, Object val,
+                    boolean sel, boolean focus, int row, int col) {
+                super.getTableCellRendererComponent(tbl, val, sel, focus, row, col);
+                String s = val == null ? "" : val.toString();
+                setBackground(sel ? SURFACE2 : (row % 2 == 0 ? SURFACE : new Color(25, 31, 40)));
+                setForeground(sel ? ACCENT : colorForCell(s));
+                setBorder(new EmptyBorder(0, 12, 0, 12));
+                setFont(FONT_BODY);
+                return this;
     
     
 }
