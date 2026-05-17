@@ -104,14 +104,32 @@ public class LoginFrame extends JFrame {
         JButton btnLogin = Theme.button("Sign In  \u2192", Theme.ACCENT_DIM);
         btnLogin.setFont(Theme.FONT_BOLD);
         btnLogin.setPreferredSize(new Dimension(0, 44));
+        btnLogin.addActionListener(e -> doLogin());
+        tfPass.addActionListener(e -> doLogin());
         tfUser.addActionListener(e -> tfPass.requestFocus());
         card.add(btnLogin, c);
 
         // ── Hint ──────────────────────────────────────────────────────────────
         c.gridy++; c.insets = new Insets(16, 0, 0, 0);
-        JLabel hint = Theme.muted("Default:");
+        JLabel hint = Theme.muted("Default: admin / admin  \u00B7  agent1 / agent1  \u00B7  emp1 / emp1");
         hint.setHorizontalAlignment(SwingConstants.CENTER);
+        card.add(hint, c);
 
         return card;
     }
 
+    private void doLogin() {
+        String u  = tfUser.getText().trim();
+        String pw = new String(tfPass.getPassword());
+        User user = userService.login(u, pw);
+        if (user == null) {
+            lblStatus.setText("\u26A0  Invalid username or password.");
+            tfPass.setText("");
+            tfPass.requestFocus();
+        } else {
+            lblStatus.setText(" ");
+            setVisible(false);
+            new DashboardFrame(user, this).setVisible(true);
+        }
+    }
+}
