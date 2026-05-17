@@ -99,4 +99,19 @@ public class LoginFrame extends JFrame {
         lblStatus.setForeground(Theme.DANGER);
         card.add(lblStatus, c);
 
+        // ── Sign-in button ────────────────────────────────────────────────────
+        c.gridy++; c.insets = new Insets(14, 0, 0, 0);
+        JButton btnLogin = Theme.button("Sign In  \u2192", Theme.ACCENT_DIM);
+        btnLogin.setFont(Theme.FONT_BOLD);
+        btnLogin.setPreferredSize(new Dimension(0, 44));
+        tfUser.addActionListener(e -> tfPass.requestFocus());
+        card.add(btnLogin, c);
+
+        // ── Hint ──────────────────────────────────────────────────────────────
+        c.gridy++; c.insets = new Insets(16, 0, 0, 0);
+        JLabel hint = Theme.muted("Default:");
+        hint.setHorizontalAlignment(SwingConstants.CENTER);
+
+        return card;
+    }
 
