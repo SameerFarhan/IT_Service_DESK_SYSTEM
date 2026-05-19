@@ -105,14 +105,17 @@ public class TicketDAO {
     }
 
     public boolean assign(int ticketId, int agentId, String agentName) {
+        Ticket old = findById(ticketId);
+        if (old == null) return false;
+
         try (PreparedStatement ps = conn.prepareStatement(
             "UPDATE TICKETS SET assigned_to_id = ?, status = 'IN_PROGRESS', updated_at = ? WHERE id = ?")) {
             ps.setInt(1, agentId);
             ps.setTimestamp(2, Timestamp.valueOf(LocalDateTime.now()));
             ps.setInt(3, ticketId);
             int rows = ps.executeUpdate();
-            if (rows > 0) addHistory(ticketId, "OPEN", "IN_PROGRESS", "Admin",
-                "Assigned to " + agentName);
+            if (rows > 0) addHistory(ticketId, old.getStatus().name(),
+                "IN_PROGRESS", "Admin", "Assigned to " + agentName);
             return rows > 0;
         } catch (SQLException e) { e.printStackTrace(); return false; }
     }
