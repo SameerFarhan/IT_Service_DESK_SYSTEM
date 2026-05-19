@@ -175,7 +175,7 @@ public class TicketDAO {
         return counts;
     }
 
-    // ── Helpers ───────────────────────────────────────────────────────────────
+    // Helpers 
 
     private List<Ticket> query(String sql, Integer param) {
         List<Ticket> list = new ArrayList<>();
