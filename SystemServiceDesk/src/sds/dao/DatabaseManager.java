@@ -42,8 +42,17 @@ public class DatabaseManager {
         return instance;
     }
 
-    public Connection getConnection() { return connection; }
-
+    public Connection getConnection() {
+    try {
+        if (connection == null || !connection.isValid(2)) {
+            connection = DriverManager.getConnection(JDBC_URL);
+            connection.setAutoCommit(true);
+        }
+    } catch (SQLException e) {
+        throw new RuntimeException("Could not get database connection: " + e.getMessage(), e);
+    }
+    return connection;
+}
     // ── Schema ────────────────────────────────────────────────────────────────
 
     private void createSchema() throws SQLException {
