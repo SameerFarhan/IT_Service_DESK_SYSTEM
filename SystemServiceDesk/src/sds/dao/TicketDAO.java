@@ -120,13 +120,20 @@ public class TicketDAO {
         } catch (SQLException e) { e.printStackTrace(); return false; }
     }
 
-    public boolean updateResolution(int ticketId, String resolution) {
+    public boolean updateResolution(int ticketId, String resolution, String agentName) {
+        Ticket old = findById(ticketId);
+        if (old == null) return false;
+
         try (PreparedStatement ps = conn.prepareStatement(
             "UPDATE TICKETS SET resolution = ?, status = 'RESOLVED', updated_at = ? WHERE id = ?")) {
             ps.setString(1, resolution);
             ps.setTimestamp(2, Timestamp.valueOf(LocalDateTime.now()));
             ps.setInt(3, ticketId);
-            return ps.executeUpdate() > 0;
+            int rows = ps.executeUpdate();
+            if (rows > 0) addHistory(ticketId, old.getStatus().name(),
+                "RESOLVED", agentName,
+                "Resolved: " + resolution.substring(0, Math.min(resolution.length(), 100)));
+            return rows > 0;
         } catch (SQLException e) { e.printStackTrace(); return false; }
     }
 
