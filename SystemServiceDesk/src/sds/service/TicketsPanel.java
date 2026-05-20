@@ -146,4 +146,106 @@ public class TicketsPanel extends JPanel{
         content.setLayout(new BoxLayout(content, BoxLayout.Y_AXIS));
         content.setBorder(new EmptyBorder(24, 32, 16, 32));
         
+        
+        
+                // Ticket selector
+        String[] tOpts = tickets.stream()
+            .map(t -> "#" + t.getId() + " — " + truncate(t.getTitle(), 35))
+        JComboBox<String> cTicket = Theme.combo(tOpts);
+        cTicket.setMaximumSize(new Dimension(Integer.MAX_VALUE, 38));
+        cTicket.setAlignmentX(LEFT_ALIGNMENT);
+
+        // Agent selector
+        String[] aOpts = agents.stream()
+            .map(a -> a.getName() + " (" + a.getSpecialty() + ")")
+            .toArray(String[]::new);
+        JComboBox<String> cAgent = Theme.combo(aOpts);
+        cAgent.setAlignmentX(LEFT_ALIGNMENT);
+
+        JLabel lblErr = Theme.label("", Theme.FONT_SMALL, Theme.DANGER);
+        lblErr.setAlignmentX(LEFT_ALIGNMENT);
+
+        JButton ok = Theme.primaryBtn("Assign →");
+        ok.setAlignmentX(LEFT_ALIGNMENT);
+        ok.addActionListener(e -> {
+            int ti = cTicket.getSelectedIndex();
+            int ai = cAgent.getSelectedIndex();
+            if (ti < 0 || ai < 0) { lblErr.setText("Please make a selection."); return; }
+            Ticket ticket = tickets.get(ti);
+            Agent  agent  = agents.get(ai);
+            boolean ok2 = ticketService.assignTicket(ticket.getId(), agent.getId(), agent.getName());
+            if (ok2) { refresh(); dlg.dispose(); info("Ticket assigned to " + agent.getName() + "."); }
+            else lblErr.setText("Assignment failed — check database.");
+        });
+
+        addRow(content, "Select Ticket:", cTicket);
+        content.add(Theme.vgap(14));
+        addRow(content, "Assign To:", cAgent);
+        content.add(Theme.vgap(8));
+        content.add(lblErr);
+        content.add(Theme.vgap(16));
+        content.add(ok);
+
+        dlg.add(content);
+        dlg.setVisible(true);
+    }
+
+    private void showDetail() {
+        int row = table.getSelectedRow();
+        if (row < 0) return;
+        int id = (int) tableModel.getValueAt(table.convertRowIndexToModel(row), 0);
+        Ticket t = ticketService.getTicketById(id);
+        if (t == null) return;
+
+        JDialog dlg = dialog("Ticket #" + id + " — " + t.getTitle(), 600, 480);
+        JPanel p = new JPanel();
+        p.setBackground(Theme.SURFACE);
+        p.setBorder(new EmptyBorder(24, 28, 16, 28));
+
+        addDetailRow(p, "Type",        t.getType());
+        addDetailRow(p, "Priority",    t.getPriority().name());
+        addDetailRow(p, "Status",      t.getStatus().display());
+        addDetailRow(p, "Created By",  t.getCreatedByName());
+        addDetailRow(p, "Assigned To", t.getAssignedToName());
+        addDetailRow(p, "Created",     t.getCreatedAtFormatted());
+        p.add(Theme.vgap(12));
+        p.add(Theme.separator());
+        p.add(Theme.vgap(12));
+
+        JLabel lDesc = Theme.label("Description", Theme.FONT_BOLD, Theme.TEXT_MUTE);
+        lDesc.setAlignmentX(LEFT_ALIGNMENT);
+        JTextArea taDesc = Theme.textArea(4);
+        taDesc.setText(t.getDescription());
+        taDesc.setEditable(false);
+        taDesc.setMaximumSize(new Dimension(Integer.MAX_VALUE, 90));
+        p.add(lDesc); p.add(Theme.vgap(4)); p.add(taDesc);
+
+        if (t.getResolution() != null && !t.getResolution().isBlank()) {
+            p.add(Theme.vgap(12));
+            JLabel lRes = Theme.label("Resolution", Theme.FONT_BOLD, Theme.SUCCESS);
+            JTextArea taRes = Theme.textArea(3);
+            taRes.setText(t.getResolution());
+            taRes.setEditable(false);
+            taRes.setMaximumSize(new Dimension(Integer.MAX_VALUE, 70));
+            p.add(lRes); p.add(Theme.vgap(4)); p.add(taRes);
+        }
+
+        JButton close = Theme.ghostBtn("Close");
+        close.addActionListener(e -> dlg.dispose());
+        p.add(Theme.vgap(16));
+        p.add(close);
+
+        dlg.add(Theme.scrollPane(p));
+        dlg.setVisible(true);
+    }
+
+    // ── Helpers ───────────────────────────────────────────────────────────────
+
+    private void addRow(JPanel p, String lbl, JComponent comp) {
+        JLabel l = Theme.label(lbl, Theme.FONT_BOLD, Theme.TEXT_MUTE);
+        l.setAlignmentX(LEFT_ALIGNMENT);
+        p.add(l); p.add(Theme.vgap(5)); p.add(comp);
+    }
+        
+        
 }
