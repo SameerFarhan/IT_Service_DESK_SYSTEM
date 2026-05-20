@@ -61,4 +61,40 @@ public class TicketsPanel extends JPanel{
         tfSearch.setMaximumSize(new Dimension(200, 36));
         JButton btnSearch = Theme.ghostBtn("🔍");
         tfSearch.addActionListener(e -> refresh());
+        
+                actions.add(tfSearch);
+        actions.add(btnSearch);
+
+        if (currentUser instanceof Admin) {
+            JButton btnAssign = Theme.primaryBtn("Assign Ticket");
+            btnAssign.addActionListener(e -> showAssignDialog());
+            actions.add(btnAssign);
+        }
+
+        header.add(actions, BorderLayout.EAST);
+        add(header, BorderLayout.NORTH);
+
+        // ── Table ──
+        tableModel = new DefaultTableModel(COLS, 0) {
+            public boolean isCellEditable(int r, int c) { return false; }
+        };
+        table = new JTable(tableModel);
+        Theme.styleTable(table);
+
+        // Column widths
+        int[] widths = {40, 110, 220, 70, 100, 100, 100, 130};
+        for (int i = 0; i < widths.length; i++) {
+            table.getColumnModel().getColumn(i).setPreferredWidth(widths[i]);
+        }
+
+        // Double-click to view detail
+        table.addMouseListener(new MouseAdapter() {
+            public void mouseClicked(MouseEvent e) {
+                if (e.getClickCount() == 2) showDetail();
+            }
+        });
+
+        JScrollPane scroll = Theme.scrollPane(table);
+        add(scroll, BorderLayout.CENTER);
+
 }
