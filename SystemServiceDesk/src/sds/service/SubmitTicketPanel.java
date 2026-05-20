@@ -85,4 +85,34 @@ public class SubmitTicketPanel extends JPanel {
 
         add(form);
     }
+        
+        private void addField(JPanel p, String label, JComponent comp) {
+        JLabel l = Theme.label(label, Theme.FONT_BOLD, Theme.TEXT_MUTE);
+        l.setAlignmentX(LEFT_ALIGNMENT);
+        p.add(l); p.add(Theme.vgap(5)); p.add(comp);
+    }
+
+        private void doSubmit() {
+        String type  = (String) cType.getSelectedItem();
+        String title = tfTitle.getText().trim();
+        String desc  = taDesc.getText().trim();
+        String prioRaw = (String) cPriority.getSelectedItem();
+        String prio  = prioRaw.startsWith("HIGH") ? "HIGH"
+                     : prioRaw.startsWith("MEDIUM") ? "MEDIUM" : "LOW";
+
+        String err = ticketService.createTicket(type, title, desc, prio,
+            employee.getId(), employee.getName());
+
+        if (err != null) {
+            lblResult.setForeground(Theme.DANGER);
+            lblResult.setText("⚠  " + err);
+        } else {
+            tfTitle.setText("");
+            taDesc.setText("");
+            cType.setSelectedIndex(0);
+            cPriority.setSelectedIndex(0);
+            lblResult.setForeground(Theme.SUCCESS);
+            lblResult.setText("✔  Ticket submitted successfully! We'll be in touch.");
+        }
+    }   
 }
