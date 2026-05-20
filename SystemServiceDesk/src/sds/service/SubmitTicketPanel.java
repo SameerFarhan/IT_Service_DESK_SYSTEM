@@ -63,5 +63,26 @@ public class SubmitTicketPanel extends JPanel {
         descScroll.setMaximumSize(new Dimension(Integer.MAX_VALUE, 110));
         descScroll.setAlignmentX(LEFT_ALIGNMENT);
     
-    
+            // Priority
+        cPriority = Theme.combo(PRIORITIES);
+        cPriority.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
+        cPriority.setAlignmentX(LEFT_ALIGNMENT);
+
+        lblResult = Theme.label("", Theme.FONT_BOLD, Theme.SUCCESS);
+        lblResult.setAlignmentX(LEFT_ALIGNMENT);
+
+        JButton btnSubmit = Theme.successBtn("Submit Ticket  →");
+
+
+        addField(form, "Ticket Type",   cType);      form.add(Theme.vgap(14));
+        addField(form, "Title",         tfTitle);    form.add(Theme.vgap(14));
+        addField(form, "Description",   descScroll); form.add(Theme.vgap(14));
+        addField(form, "Priority",      cPriority);  form.add(Theme.vgap(22));
+
+        form.add(btnSubmit);
+        form.add(Theme.vgap(10));
+        form.add(lblResult);
+
+        add(form);
+    }
 }
