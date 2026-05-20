@@ -17,6 +17,48 @@ import java.util.List;
  *
  * @author namishraniga
  */
-public class TicketsPanel {
-    
+public class TicketsPanel extends JPanel{
+        private final TicketService ticketService;
+    private final UserService   userService;
+    private final User          currentUser;
+
+    private DefaultTableModel tableModel;
+    private JTable            table;
+    private JLabel            lblCount;
+    private JTextField        tfSearch;
+
+    private static final String[] COLS = {"#", "Type", "Title", "Priority", "Status",
+                                           "Submitted By", "Assigned To", "Created"};
+
+    public TicketsPanel(TicketService ts, UserService us, User user) {
+        this.ticketService = ts;
+        this.userService   = us;
+        this.currentUser   = user;
+        setBackground(Theme.BG);
+        setLayout(new BorderLayout(0, 0));
+        buildUI();
+    }
+
+    private void buildUI() {
+        // ── Header ──
+        JPanel header = new JPanel(new BorderLayout(12, 0));
+        header.setBackground(Theme.BG);
+        header.setBorder(new EmptyBorder(22, 24, 14, 24));
+
+        String title = currentUser instanceof Admin ? "All Tickets" : "My Tickets";
+        JPanel hl = new JPanel();
+        hl.setLayout(new BoxLayout(hl, BoxLayout.Y_AXIS));
+        JLabel lbl = Theme.label(title, Theme.FONT_TITLE, Theme.TEXT);
+        lbl.setAlignmentX(LEFT_ALIGNMENT);
+        lblCount = Theme.muted("Loading…");
+        header.add(hl, BorderLayout.WEST);
+
+        JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        actions.setOpaque(false);
+
+        tfSearch = Theme.field();
+        tfSearch.setPreferredSize(new Dimension(200, 36));
+        tfSearch.setMaximumSize(new Dimension(200, 36));
+        JButton btnSearch = Theme.ghostBtn("🔍");
+        tfSearch.addActionListener(e -> refresh());
 }
