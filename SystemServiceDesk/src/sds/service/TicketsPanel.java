@@ -97,4 +97,53 @@ public class TicketsPanel extends JPanel{
         JScrollPane scroll = Theme.scrollPane(table);
         add(scroll, BorderLayout.CENTER);
 
+        // ── Footer bar ──
+        JPanel footer = new JPanel(new FlowLayout(FlowLayout.LEFT, 16, 10));
+        footer.setBorder(new MatteBorder(1, 0, 0, 0, Theme.BORDER));
+        JLabel tip = Theme.muted("Double-click a row to view full ticket details");
+        footer.add(tip);
+        add(footer, BorderLayout.SOUTH);
+
+        refresh();
+    }
+
+    public void refresh() {
+        String kw = tfSearch != null ? tfSearch.getText().trim().toLowerCase() : "";
+        tableModel.setRowCount(0);
+
+        List<Ticket> list = currentUser instanceof Admin
+            ? ticketService.getAllTickets()
+            : ticketService.getTicketsByUser(currentUser.getId());
+
+        int shown = 0;
+        for (Ticket t : list) {
+            if (!kw.isEmpty() &&
+                !t.getTitle().toLowerCase().contains(kw) &&
+                !t.getType().toLowerCase().contains(kw) &&
+                !t.getStatus().name().toLowerCase().contains(kw)) continue;
+
+            tableModel.addRow(new Object[]{
+                t.getId(), t.getType(), t.getTitle(),
+                t.getCreatedByName(), t.getAssignedToName(),
+                t.getCreatedAtFormatted()
+            });
+            shown++;
+        }
+    }
+
+    private void showAssignDialog() {
+        List<Ticket> tickets = ticketService.getAllTickets()
+            .stream().filter(t -> t.getAssignedToId() == null
+                || t.getStatus() == TicketStatus.OPEN).toList();
+        List<Agent> agents = userService.getAllAgents();
+
+        if (tickets.isEmpty()) { info("No unassigned open tickets."); return; }
+        if (agents.isEmpty())  { info("No agents available. Create an agent account first."); return; }
+
+        JDialog dlg = dialog("Assign Ticket to Agent", 440, 340);
+        JPanel content = new JPanel();
+        content.setBackground(Theme.SURFACE);
+        content.setLayout(new BoxLayout(content, BoxLayout.Y_AXIS));
+        content.setBorder(new EmptyBorder(24, 32, 16, 32));
+        
 }
