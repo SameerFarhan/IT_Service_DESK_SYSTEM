@@ -36,4 +36,32 @@ public class SubmitTicketPanel extends JPanel {
         setLayout(new GridBagLayout());
         buildUI();
     }
+    
+    
+        private void buildUI() {
+        JPanel form = Theme.card();
+        form.setPreferredSize(new Dimension(560, 560));
+        form.setBorder(new CompoundBorder(
+            new LineBorder(Theme.BORDER, 1, true),
+            new EmptyBorder(36, 44, 36, 44)
+        ));
+
+        JLabel title = Theme.label("Submit a Support Ticket", Theme.FONT_TITLE, Theme.TEXT);
+        JLabel sub = Theme.muted("Describe your issue and our team will respond promptly.");
+        sub.setAlignmentX(LEFT_ALIGNMENT);
+
+        // Type
+        cType = Theme.combo(TYPES);
+        cType.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
+        cType.setAlignmentX(LEFT_ALIGNMENT);
+
+
+        // Description
+        taDesc = Theme.textArea(5);
+        JScrollPane descScroll = new JScrollPane(taDesc);
+        descScroll.setBorder(new LineBorder(Theme.BORDER, 1));
+        descScroll.setMaximumSize(new Dimension(Integer.MAX_VALUE, 110));
+        descScroll.setAlignmentX(LEFT_ALIGNMENT);
+    
+    
 }
