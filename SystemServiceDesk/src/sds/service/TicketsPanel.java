@@ -246,6 +246,32 @@ public class TicketsPanel extends JPanel{
         l.setAlignmentX(LEFT_ALIGNMENT);
         p.add(l); p.add(Theme.vgap(5)); p.add(comp);
     }
-        
-        
+     
+    private void addDetailRow(JPanel p, String key, String val) {
+        JPanel row = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 2));
+        row.setOpaque(false);
+        row.setAlignmentX(LEFT_ALIGNMENT);
+        row.setMaximumSize(new Dimension(Integer.MAX_VALUE, 26));
+        JLabel k = Theme.label(key + ":  ", Theme.FONT_BOLD, Theme.TEXT_MUTE);
+        JLabel v = Theme.label(val, Theme.FONT_BODY, Theme.TEXT);
+        row.add(k); row.add(v);
+        p.add(row);
+    }
+
+    private JDialog dialog(String title, int w, int h) {
+        JDialog d = new JDialog((Frame) SwingUtilities.getWindowAncestor(this), title, true);
+        d.setSize(w, h); d.setLocationRelativeTo(this);
+        d.getContentPane().setBackground(Theme.SURFACE);
+        d.setLayout(new BorderLayout());
+        return d;
+    }
+
+    private void info(String msg) {
+        JOptionPane.showMessageDialog(this, msg, "Info", JOptionPane.INFORMATION_MESSAGE);
+    }
+
+    private String truncate(String s, int max) {
+        return s != null && s.length() > max ? s.substring(0, max - 1) + "…" : s;
+    }
+}
 }
