@@ -4,7 +4,7 @@ import sds.enums.*;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
-public abstract class Ticket{
+public class Ticket{
     private int id;
     private String type;
     private String title;
