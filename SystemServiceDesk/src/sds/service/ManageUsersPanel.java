@@ -16,7 +16,8 @@ import java.util.List;
  * @author namishraniga
  */
 public class ManageUsersPanel extends JPanel {
-    
+
+
     private final UserService userService;
     private DefaultTableModel tableModel;
     private JTable            table;
@@ -37,15 +38,18 @@ public class ManageUsersPanel extends JPanel {
 
         JPanel hl = new JPanel();
         hl.setOpaque(false);
+        hl.setLayout(new BoxLayout(hl, BoxLayout.Y_AXIS));
         JLabel lbl = Theme.label("Manage Users", Theme.FONT_TITLE, Theme.TEXT);
         lbl.setAlignmentX(LEFT_ALIGNMENT);
         lblCount = Theme.muted("Loading…");
+        lblCount.setAlignmentX(LEFT_ALIGNMENT);
         hl.add(lbl); hl.add(Theme.vgap(2)); hl.add(lblCount);
         header.add(hl, BorderLayout.WEST);
 
         JButton btnAdd = Theme.successBtn("+ Create Account");
         btnAdd.addActionListener(e -> showCreateDialog());
         JPanel br = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        br.setOpaque(false); br.add(btnAdd);
         header.add(br, BorderLayout.EAST);
         add(header, BorderLayout.NORTH);
 
@@ -56,6 +60,7 @@ public class ManageUsersPanel extends JPanel {
         };
         table = new JTable(tableModel);
         Theme.styleTable(table);
+        int[] widths = {50, 140, 90, 180, 160};
         for (int i = 0; i < widths.length; i++)
             table.getColumnModel().getColumn(i).setPreferredWidth(widths[i]);
 
@@ -66,6 +71,7 @@ public class ManageUsersPanel extends JPanel {
         bar.setBackground(Theme.SURFACE);
         bar.setBorder(new MatteBorder(1, 0, 0, 0, Theme.BORDER));
         JButton btnDel = Theme.dangerBtn("Delete Selected User");
+        btnDel.addActionListener(e -> deleteSelected());
         bar.add(btnDel);
         bar.add(Theme.muted("  Admin accounts cannot be deleted."));
         add(bar, BorderLayout.SOUTH);
@@ -92,6 +98,7 @@ public class ManageUsersPanel extends JPanel {
         if (row < 0) { info("Select a user first."); return; }
         int    id   = (int)   tableModel.getValueAt(table.convertRowIndexToModel(row), 0);
         String name = (String) tableModel.getValueAt(table.convertRowIndexToModel(row), 1);
+        String role = (String) tableModel.getValueAt(table.convertRowIndexToModel(row), 2);
         if ("Admin".equals(role)) { info("Admin accounts cannot be deleted."); return; }
         int r = JOptionPane.showConfirmDialog(this,
             "Delete user \"" + name + "\"?  This cannot be undone.",
@@ -101,16 +108,18 @@ public class ManageUsersPanel extends JPanel {
             else info("Failed to delete user.");
         }
     }
-    
-        private void showCreateDialog() {
+
+    private void showCreateDialog() {
         JDialog dlg = new JDialog((Frame) SwingUtilities.getWindowAncestor(this),
             "Create New User Account", true);
         dlg.setSize(420, 420);
+        dlg.setLocationRelativeTo(this);
         dlg.getContentPane().setBackground(Theme.SURFACE);
         dlg.setLayout(new BorderLayout());
 
         JPanel p = new JPanel();
         p.setBackground(Theme.SURFACE);
+        p.setLayout(new BoxLayout(p, BoxLayout.Y_AXIS));
         p.setBorder(new EmptyBorder(28, 36, 20, 36));
 
         JLabel header = Theme.label("Create Account", Theme.FONT_H2, Theme.TEXT);
@@ -148,11 +157,13 @@ public class ManageUsersPanel extends JPanel {
             if (err != null) { lblErr.setText("⚠  " + err); }
             else { refresh(); dlg.dispose(); info("Account \"" + uname + "\" created."); }
         });
-            addF(p, "Account Type",  cRole);   p.add(Theme.vgap(12));
+
+        addF(p, "Account Type",  cRole);   p.add(Theme.vgap(12));
         addF(p, "Username",      tfUser);  p.add(Theme.vgap(12));
         addF(p, "Password",      tfPass);  p.add(Theme.vgap(12));
         addF(p, "Email",         tfEmail); p.add(Theme.vgap(12));
         p.add(lblExtra); p.add(Theme.vgap(5)); p.add(tfExtra); p.add(Theme.vgap(10));
+        p.add(lblErr); p.add(Theme.vgap(14));
         p.add(ok);
 
         dlg.add(header, BorderLayout.NORTH);
