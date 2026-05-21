@@ -148,6 +148,25 @@ public class ManageUsersPanel extends JPanel {
             if (err != null) { lblErr.setText("⚠  " + err); }
             else { refresh(); dlg.dispose(); info("Account \"" + uname + "\" created."); }
         });
-    
-    
+            addF(p, "Account Type",  cRole);   p.add(Theme.vgap(12));
+        addF(p, "Username",      tfUser);  p.add(Theme.vgap(12));
+        addF(p, "Password",      tfPass);  p.add(Theme.vgap(12));
+        addF(p, "Email",         tfEmail); p.add(Theme.vgap(12));
+        p.add(lblExtra); p.add(Theme.vgap(5)); p.add(tfExtra); p.add(Theme.vgap(10));
+        p.add(ok);
+
+        dlg.add(header, BorderLayout.NORTH);
+        dlg.add(p, BorderLayout.CENTER);
+        dlg.setVisible(true);
+    }
+
+    private void addF(JPanel p, String label, JComponent comp) {
+        JLabel l = Theme.label(label, Theme.FONT_BOLD, Theme.TEXT_MUTE);
+        l.setAlignmentX(LEFT_ALIGNMENT);
+        p.add(l); p.add(Theme.vgap(4)); p.add(comp);
+    }
+
+    private void info(String msg) {
+        JOptionPane.showMessageDialog(this, msg, "Info", JOptionPane.INFORMATION_MESSAGE);
+    }
 }
