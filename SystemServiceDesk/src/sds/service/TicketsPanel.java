@@ -17,8 +17,9 @@ import java.util.List;
  *
  * @author namishraniga
  */
-public class TicketsPanel extends JPanel{
-        private final TicketService ticketService;
+public class TicketsPanel extends JPanel {
+
+    private final TicketService ticketService;
     private final UserService   userService;
     private final User          currentUser;
 
@@ -47,10 +48,13 @@ public class TicketsPanel extends JPanel{
 
         String title = currentUser instanceof Admin ? "All Tickets" : "My Tickets";
         JPanel hl = new JPanel();
+        hl.setOpaque(false);
         hl.setLayout(new BoxLayout(hl, BoxLayout.Y_AXIS));
         JLabel lbl = Theme.label(title, Theme.FONT_TITLE, Theme.TEXT);
         lbl.setAlignmentX(LEFT_ALIGNMENT);
         lblCount = Theme.muted("Loading…");
+        lblCount.setAlignmentX(LEFT_ALIGNMENT);
+        hl.add(lbl); hl.add(Theme.vgap(2)); hl.add(lblCount);
         header.add(hl, BorderLayout.WEST);
 
         JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
@@ -60,9 +64,10 @@ public class TicketsPanel extends JPanel{
         tfSearch.setPreferredSize(new Dimension(200, 36));
         tfSearch.setMaximumSize(new Dimension(200, 36));
         JButton btnSearch = Theme.ghostBtn("🔍");
+        btnSearch.addActionListener(e -> refresh());
         tfSearch.addActionListener(e -> refresh());
-        
-                actions.add(tfSearch);
+
+        actions.add(tfSearch);
         actions.add(btnSearch);
 
         if (currentUser instanceof Admin) {
@@ -99,6 +104,7 @@ public class TicketsPanel extends JPanel{
 
         // ── Footer bar ──
         JPanel footer = new JPanel(new FlowLayout(FlowLayout.LEFT, 16, 10));
+        footer.setBackground(Theme.SURFACE);
         footer.setBorder(new MatteBorder(1, 0, 0, 0, Theme.BORDER));
         JLabel tip = Theme.muted("Double-click a row to view full ticket details");
         footer.add(tip);
@@ -124,11 +130,13 @@ public class TicketsPanel extends JPanel{
 
             tableModel.addRow(new Object[]{
                 t.getId(), t.getType(), t.getTitle(),
+                t.getPriority().name(), t.getStatus().display(),
                 t.getCreatedByName(), t.getAssignedToName(),
                 t.getCreatedAtFormatted()
             });
             shown++;
         }
+        lblCount.setText(shown + " ticket" + (shown == 1 ? "" : "s"));
     }
 
     private void showAssignDialog() {
@@ -145,12 +153,11 @@ public class TicketsPanel extends JPanel{
         content.setBackground(Theme.SURFACE);
         content.setLayout(new BoxLayout(content, BoxLayout.Y_AXIS));
         content.setBorder(new EmptyBorder(24, 32, 16, 32));
-        
-        
-        
-                // Ticket selector
+
+        // Ticket selector
         String[] tOpts = tickets.stream()
             .map(t -> "#" + t.getId() + " — " + truncate(t.getTitle(), 35))
+            .toArray(String[]::new);
         JComboBox<String> cTicket = Theme.combo(tOpts);
         cTicket.setMaximumSize(new Dimension(Integer.MAX_VALUE, 38));
         cTicket.setAlignmentX(LEFT_ALIGNMENT);
@@ -160,6 +167,7 @@ public class TicketsPanel extends JPanel{
             .map(a -> a.getName() + " (" + a.getSpecialty() + ")")
             .toArray(String[]::new);
         JComboBox<String> cAgent = Theme.combo(aOpts);
+        cAgent.setMaximumSize(new Dimension(Integer.MAX_VALUE, 38));
         cAgent.setAlignmentX(LEFT_ALIGNMENT);
 
         JLabel lblErr = Theme.label("", Theme.FONT_SMALL, Theme.DANGER);
@@ -200,6 +208,7 @@ public class TicketsPanel extends JPanel{
         JDialog dlg = dialog("Ticket #" + id + " — " + t.getTitle(), 600, 480);
         JPanel p = new JPanel();
         p.setBackground(Theme.SURFACE);
+        p.setLayout(new BoxLayout(p, BoxLayout.Y_AXIS));
         p.setBorder(new EmptyBorder(24, 28, 16, 28));
 
         addDetailRow(p, "Type",        t.getType());
@@ -223,6 +232,7 @@ public class TicketsPanel extends JPanel{
         if (t.getResolution() != null && !t.getResolution().isBlank()) {
             p.add(Theme.vgap(12));
             JLabel lRes = Theme.label("Resolution", Theme.FONT_BOLD, Theme.SUCCESS);
+            lRes.setAlignmentX(LEFT_ALIGNMENT);
             JTextArea taRes = Theme.textArea(3);
             taRes.setText(t.getResolution());
             taRes.setEditable(false);
@@ -231,6 +241,7 @@ public class TicketsPanel extends JPanel{
         }
 
         JButton close = Theme.ghostBtn("Close");
+        close.setAlignmentX(LEFT_ALIGNMENT);
         close.addActionListener(e -> dlg.dispose());
         p.add(Theme.vgap(16));
         p.add(close);
@@ -246,7 +257,7 @@ public class TicketsPanel extends JPanel{
         l.setAlignmentX(LEFT_ALIGNMENT);
         p.add(l); p.add(Theme.vgap(5)); p.add(comp);
     }
-     
+
     private void addDetailRow(JPanel p, String key, String val) {
         JPanel row = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 2));
         row.setOpaque(false);
@@ -273,5 +284,4 @@ public class TicketsPanel extends JPanel{
     private String truncate(String s, int max) {
         return s != null && s.length() > max ? s.substring(0, max - 1) + "…" : s;
     }
-}
 }
