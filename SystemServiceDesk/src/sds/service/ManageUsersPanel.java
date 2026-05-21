@@ -101,4 +101,53 @@ public class ManageUsersPanel extends JPanel {
             else info("Failed to delete user.");
         }
     }
+    
+        private void showCreateDialog() {
+        JDialog dlg = new JDialog((Frame) SwingUtilities.getWindowAncestor(this),
+            "Create New User Account", true);
+        dlg.setSize(420, 420);
+        dlg.getContentPane().setBackground(Theme.SURFACE);
+        dlg.setLayout(new BorderLayout());
+
+        JPanel p = new JPanel();
+        p.setBackground(Theme.SURFACE);
+        p.setBorder(new EmptyBorder(28, 36, 20, 36));
+
+        JLabel header = Theme.label("Create Account", Theme.FONT_H2, Theme.TEXT);
+        header.setAlignmentX(LEFT_ALIGNMENT);
+
+        JComboBox<String> cRole = Theme.combo(new String[]{"Employee", "Agent"});
+        cRole.setMaximumSize(new Dimension(Integer.MAX_VALUE, 38));
+        cRole.setAlignmentX(LEFT_ALIGNMENT);
+
+        JTextField tfUser  = Theme.field();
+        JTextField tfEmail = Theme.field();
+        JTextField tfExtra = Theme.field();
+        JPasswordField tfPass = Theme.passwordField();
+
+        JLabel lblExtra = Theme.label("Department", Theme.FONT_BOLD, Theme.TEXT_MUTE);
+        lblExtra.setAlignmentX(LEFT_ALIGNMENT);
+
+        cRole.addActionListener(e -> {
+            boolean isAgent = cRole.getSelectedIndex() == 1;
+            lblExtra.setText(isAgent ? "Specialty / Team" : "Department");
+        });
+
+        JLabel lblErr = Theme.label("", Theme.FONT_SMALL, Theme.DANGER);
+        lblErr.setAlignmentX(LEFT_ALIGNMENT);
+
+        JButton ok = Theme.successBtn("Create Account");
+        ok.setAlignmentX(LEFT_ALIGNMENT);
+        ok.addActionListener(e -> {
+            String role  = (String) cRole.getSelectedItem();
+            String uname = tfUser.getText().trim();
+            String pass  = new String(tfPass.getPassword());
+            String email = tfEmail.getText().trim();
+            String extra = tfExtra.getText().trim();
+            String err = userService.createUser(uname, pass, role, email, extra);
+            if (err != null) { lblErr.setText("⚠  " + err); }
+            else { refresh(); dlg.dispose(); info("Account \"" + uname + "\" created."); }
+        });
+    
+    
 }
