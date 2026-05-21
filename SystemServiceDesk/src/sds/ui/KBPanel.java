@@ -39,8 +39,8 @@ public class KBPanel extends JPanel {
         JPanel header = new JPanel(new BorderLayout(12, 0));
         header.setBackground(Theme.BG);
         header.setBorder(new EmptyBorder(22, 24, 10, 24));
-        
-                JPanel hl = new JPanel();
+
+        JPanel hl = new JPanel();
         hl.setOpaque(false);
         hl.setLayout(new BoxLayout(hl, BoxLayout.Y_AXIS));
         JLabel lbl = Theme.label("Knowledge Base", Theme.FONT_TITLE, Theme.TEXT);
@@ -53,9 +53,11 @@ public class KBPanel extends JPanel {
         JPanel searchRow = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         searchRow.setOpaque(false);
         tfSearch = Theme.field();
+        tfSearch.setPreferredSize(new Dimension(200, 34));
         tfSearch.setMaximumSize(new Dimension(200, 34));
         JButton btnSearch = Theme.primaryBtn("Search");
         JButton btnAll    = Theme.ghostBtn("Show All");
+        btnSearch.addActionListener(e -> doSearch());
         tfSearch.addActionListener(e -> doSearch());
         btnAll.addActionListener(e -> { tfSearch.setText(""); loadAll(); });
         searchRow.add(tfSearch); searchRow.add(btnSearch); searchRow.add(btnAll);
@@ -71,6 +73,7 @@ public class KBPanel extends JPanel {
         // ── Category pills ──
         JPanel filterRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
         filterRow.setBackground(Theme.BG);
+        filterRow.setBorder(new EmptyBorder(0, 22, 8, 22));
         filterRow.add(Theme.muted("Filter: "));
         for (String cat : articleService.getCategories()) {
             JButton pill = Theme.ghostBtn(cat);
@@ -83,6 +86,7 @@ public class KBPanel extends JPanel {
         // ── Split: list | content ──
         JSplitPane split = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT,
             buildListPane(), buildContentPane());
+        split.setDividerLocation(260);
         split.setDividerSize(1);
         split.setBorder(null);
         split.setBackground(Theme.BORDER);
@@ -96,18 +100,19 @@ public class KBPanel extends JPanel {
         p.setBackground(Theme.SURFACE);
         p.setBorder(new MatteBorder(1, 0, 0, 1, Theme.BORDER));
 
-        
-                DefaultListModel<String> model = new DefaultListModel<>();
+        DefaultListModel<String> model = new DefaultListModel<>();
         articleList = new JList<>(model);
         articleList.setBackground(Theme.SURFACE);
         articleList.setForeground(Theme.TEXT);
         articleList.setFont(Theme.FONT_BODY);
         articleList.setFixedCellHeight(52);
+        articleList.setSelectionBackground(Theme.SURFACE2);
         articleList.setSelectionForeground(Theme.ACCENT);
 
         articleList.setCellRenderer((list, val, idx, isSel, hasFocus) -> {
             JPanel cell = new JPanel(new BorderLayout(0, 0));
             cell.setBackground(isSel ? Theme.SURFACE2 : Theme.SURFACE);
+            cell.setBorder(new CompoundBorder(
                 new MatteBorder(0, 0, 1, 0, Theme.BORDER),
                 new EmptyBorder(8, 14, 8, 14)
             ));
@@ -122,6 +127,7 @@ public class KBPanel extends JPanel {
             txt.setLayout(new BoxLayout(txt, BoxLayout.Y_AXIS));
             JLabel t = new JLabel(val);
             t.setFont(isSel ? Theme.FONT_BOLD : Theme.FONT_BODY);
+            t.setForeground(isSel ? Theme.ACCENT : Theme.TEXT);
             String cat = (currentArticles != null && idx < currentArticles.size())
                 ? currentArticles.get(idx).getCategory() : "";
             JLabel c = Theme.muted(cat);
@@ -147,6 +153,8 @@ public class KBPanel extends JPanel {
 
         contentArea = new JTextArea();
         contentArea.setEditable(false);
+        contentArea.setBackground(Theme.BG);
+        contentArea.setForeground(Theme.TEXT);
         contentArea.setFont(Theme.FONT_BODY);
         contentArea.setLineWrap(true);
         contentArea.setWrapStyleWord(true);
@@ -172,7 +180,7 @@ public class KBPanel extends JPanel {
                 showEditDialog(currentArticles.get(idx));
             });
             btnDel.addActionListener(e -> {
-                           int idx = articleList.getSelectedIndex();
+                int idx = articleList.getSelectedIndex();
                 if (idx < 0 || currentArticles == null) { info("Select an article first."); return; }
                 Article a = currentArticles.get(idx);
                 int r = JOptionPane.showConfirmDialog(this,
@@ -194,8 +202,10 @@ public class KBPanel extends JPanel {
         boolean isNew = (existing == null);
         JDialog dlg = new JDialog((Frame) SwingUtilities.getWindowAncestor(this),
             isNew ? "New Knowledge Base Article" : "Edit Article", true);
+        dlg.setSize(560, 500);
         dlg.setLocationRelativeTo(this);
         dlg.getContentPane().setBackground(Theme.SURFACE);
+        dlg.setLayout(new BorderLayout());
 
         JPanel form = new JPanel();
         form.setBackground(Theme.SURFACE);
@@ -239,6 +249,7 @@ public class KBPanel extends JPanel {
         addF(form, "Title",    tfTitle);    form.add(Theme.vgap(12));
         addF(form, "Category", tfCat);      form.add(Theme.vgap(12));
         addF(form, "Content",  bodyScroll); form.add(Theme.vgap(10));
+        form.add(lblErr); form.add(Theme.vgap(14));
         form.add(save);
 
         dlg.add(hdr, BorderLayout.NORTH);
@@ -260,8 +271,8 @@ public class KBPanel extends JPanel {
         if (currentArticles.isEmpty())
             contentArea.setText("No articles matched \"" + kw + "\". Try a different keyword.");
     }
-    
-        private void filterByCategory(String cat) {
+
+    private void filterByCategory(String cat) {
         currentArticles = articleService.getAll().stream()
             .filter(a -> cat.equals(a.getCategory())).toList();
         populateList(currentArticles);
