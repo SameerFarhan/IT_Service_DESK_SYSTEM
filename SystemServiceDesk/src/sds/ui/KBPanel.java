@@ -260,4 +260,37 @@ public class KBPanel extends JPanel {
         if (currentArticles.isEmpty())
             contentArea.setText("No articles matched \"" + kw + "\". Try a different keyword.");
     }
+    
+        private void filterByCategory(String cat) {
+        currentArticles = articleService.getAll().stream()
+            .filter(a -> cat.equals(a.getCategory())).toList();
+        populateList(currentArticles);
+    }
+
+    private void populateList(List<Article> articles) {
+        DefaultListModel<String> model = new DefaultListModel<>();
+        for (Article a : articles) model.addElement(a.getTitle());
+        articleList.setModel(model);
+        contentArea.setText("");
+        if (!articles.isEmpty()) { articleList.setSelectedIndex(0); showArticle(0); }
+    }
+
+    private void showArticle(int idx) {
+        if (currentArticles == null || idx < 0 || idx >= currentArticles.size()) return;
+        Article a = currentArticles.get(idx);
+        contentArea.setText("[ " + a.getCategory().toUpperCase() + " ]   " + a.getTitle() +
+            "\n" + "─".repeat(52) + "\n\n" + a.getContent());
+        contentArea.setCaretPosition(0);
+    }
+
+    private void addF(JPanel p, String label, JComponent comp) {
+        JLabel l = Theme.label(label, Theme.FONT_BOLD, Theme.TEXT_MUTE);
+        l.setAlignmentX(LEFT_ALIGNMENT);
+        comp.setAlignmentX(LEFT_ALIGNMENT);
+        p.add(l); p.add(Theme.vgap(5)); p.add(comp);
+    }
+
+    private void info(String msg) {
+        JOptionPane.showMessageDialog(this, msg, "Info", JOptionPane.INFORMATION_MESSAGE);
+    }
 }
