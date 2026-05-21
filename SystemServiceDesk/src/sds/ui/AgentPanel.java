@@ -23,7 +23,7 @@ public class AgentPanel extends JPanel{
     private final TicketService ticketService;
 
     private DefaultTableModel tableModel;
-    private Table            table;
+    private JTable            table;
     private JLabel            lblCount;
 
     private static final String[] COLS =
@@ -32,6 +32,7 @@ public class AgentPanel extends JPanel{
     public AgentPanel(Agent agent, TicketService ts) {
         this.agent         = agent;
         this.ticketService = ts;
+        setBackground(Theme.BG);
         setLayout(new BorderLayout(0, 0));
         buildUI();
     }
@@ -43,6 +44,7 @@ public class AgentPanel extends JPanel{
         header.setBorder(new EmptyBorder(22, 24, 14, 24));
 
         JPanel hl = new JPanel();
+        hl.setOpaque(false);
         hl.setLayout(new BoxLayout(hl, BoxLayout.Y_AXIS));
         JLabel lbl = Theme.label("My Assigned Tickets", Theme.FONT_TITLE, Theme.TEXT);
         lbl.setAlignmentX(LEFT_ALIGNMENT);
@@ -52,11 +54,12 @@ public class AgentPanel extends JPanel{
         header.add(hl, BorderLayout.WEST);
         add(header, BorderLayout.NORTH);
 
-                // Table
+        // Table
         tableModel = new DefaultTableModel(COLS, 0) {
             public boolean isCellEditable(int r, int c) { return false; }
         };
         table = new JTable(tableModel);
+        Theme.styleTable(table);
 
         int[] widths = {40, 110, 240, 70, 110, 100, 80, 130};
         for (int i = 0; i < widths.length; i++)
@@ -82,6 +85,7 @@ public class AgentPanel extends JPanel{
         btnUpdate.addActionListener(e -> quickUpdate(cStatus));
 
         JButton btnResolve = Theme.successBtn("Resolve with Note");
+        btnResolve.addActionListener(e -> showResolveDialog());
 
         bar.add(Theme.label("Quick Status:", Theme.FONT_BOLD, Theme.TEXT_MUTE));
         bar.add(cStatus);
@@ -111,6 +115,7 @@ public class AgentPanel extends JPanel{
     private void quickUpdate(JComboBox<String> cStatus) {
         int row = table.getSelectedRow();
         if (row < 0) { info("Select a ticket first."); return; }
+        int id = (int) tableModel.getValueAt(table.convertRowIndexToModel(row), 0);
         TicketStatus ns = TicketStatus.valueOf((String) cStatus.getSelectedItem());
         boolean ok = ticketService.updateStatus(id, ns, agent.getName(), "Quick status update");
         if (ok) { refresh(); info("Ticket #" + id + " updated to " + ns.display() + "."); }
@@ -125,15 +130,18 @@ public class AgentPanel extends JPanel{
         JDialog dlg = new JDialog((Frame) SwingUtilities.getWindowAncestor(this),
             "Resolve Ticket #" + id, true);
         dlg.setSize(480, 300);
+        dlg.setLocationRelativeTo(this);
         dlg.getContentPane().setBackground(Theme.SURFACE);
         dlg.setLayout(new BorderLayout());
 
         JPanel p = new JPanel();
+        p.setBackground(Theme.SURFACE);
         p.setLayout(new BoxLayout(p, BoxLayout.Y_AXIS));
         p.setBorder(new EmptyBorder(24, 28, 16, 28));
 
         JLabel l = Theme.label("Resolution / Fix Summary", Theme.FONT_BOLD, Theme.TEXT_MUTE);
         l.setAlignmentX(LEFT_ALIGNMENT);
+        JTextArea ta = Theme.textArea(6);
         ta.setMaximumSize(new Dimension(Integer.MAX_VALUE, 150));
 
         JLabel lblErr = Theme.label("", Theme.FONT_SMALL, Theme.DANGER);
@@ -142,11 +150,11 @@ public class AgentPanel extends JPanel{
         JButton ok = Theme.successBtn("Mark Resolved");
         ok.setAlignmentX(LEFT_ALIGNMENT);
         ok.addActionListener(e -> {
-        String res = ta.getText().trim();
-        if (res.isEmpty()) { lblErr.setText("Please enter a resolution note."); return; }
-        boolean done = ticketService.resolveTicket(id, res);
-        if (done) { refresh(); dlg.dispose(); info("Ticket #" + id + " resolved."); }
-        else lblErr.setText("Failed to save resolution.");
+            String res = ta.getText().trim();
+            if (res.isEmpty()) { lblErr.setText("Please enter a resolution note."); return; }
+            boolean done = ticketService.resolveTicket(id, res);
+            if (done) { refresh(); dlg.dispose(); info("Ticket #" + id + " resolved."); }
+            else lblErr.setText("Failed to save resolution.");
         });
 
         p.add(l); p.add(Theme.vgap(6)); p.add(ta);
@@ -181,8 +189,7 @@ public class AgentPanel extends JPanel{
         addRow(p, "Status",      t.getStatus().display());
         addRow(p, "Submitted By",t.getCreatedByName());
         p.add(Theme.vgap(12)); p.add(Theme.separator()); p.add(Theme.vgap(12));
-            
-       
+
         JLabel ld = Theme.label("Description", Theme.FONT_BOLD, Theme.TEXT_MUTE);
         ld.setAlignmentX(LEFT_ALIGNMENT);
         JTextArea tad = Theme.textArea(4);
