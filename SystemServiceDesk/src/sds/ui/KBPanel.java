@@ -96,4 +96,168 @@ public class KBPanel extends JPanel {
         p.setBackground(Theme.SURFACE);
         p.setBorder(new MatteBorder(1, 0, 0, 1, Theme.BORDER));
 
+        
+                DefaultListModel<String> model = new DefaultListModel<>();
+        articleList = new JList<>(model);
+        articleList.setBackground(Theme.SURFACE);
+        articleList.setForeground(Theme.TEXT);
+        articleList.setFont(Theme.FONT_BODY);
+        articleList.setFixedCellHeight(52);
+        articleList.setSelectionForeground(Theme.ACCENT);
+
+        articleList.setCellRenderer((list, val, idx, isSel, hasFocus) -> {
+            JPanel cell = new JPanel(new BorderLayout(0, 0));
+            cell.setBackground(isSel ? Theme.SURFACE2 : Theme.SURFACE);
+                new MatteBorder(0, 0, 1, 0, Theme.BORDER),
+                new EmptyBorder(8, 14, 8, 14)
+            ));
+            if (isSel) {
+                JPanel bar = new JPanel();
+                bar.setBackground(Theme.ACCENT);
+                bar.setPreferredSize(new Dimension(3, 0));
+                cell.add(bar, BorderLayout.WEST);
+            }
+            JPanel txt = new JPanel();
+            txt.setOpaque(false);
+            txt.setLayout(new BoxLayout(txt, BoxLayout.Y_AXIS));
+            JLabel t = new JLabel(val);
+            t.setFont(isSel ? Theme.FONT_BOLD : Theme.FONT_BODY);
+            String cat = (currentArticles != null && idx < currentArticles.size())
+                ? currentArticles.get(idx).getCategory() : "";
+            JLabel c = Theme.muted(cat);
+            txt.add(t); txt.add(c);
+            cell.add(txt, BorderLayout.CENTER);
+            return cell;
+        });
+
+        articleList.addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) showArticle(articleList.getSelectedIndex());
+        });
+
+        JScrollPane scroll = new JScrollPane(articleList);
+        scroll.setBorder(null);
+        scroll.getViewport().setBackground(Theme.SURFACE);
+        p.add(scroll, BorderLayout.CENTER);
+        return p;
+    }
+
+    private JPanel buildContentPane() {
+        JPanel p = new JPanel(new BorderLayout());
+        p.setBackground(Theme.BG);
+
+        contentArea = new JTextArea();
+        contentArea.setEditable(false);
+        contentArea.setFont(Theme.FONT_BODY);
+        contentArea.setLineWrap(true);
+        contentArea.setWrapStyleWord(true);
+        contentArea.setBorder(new EmptyBorder(24, 28, 24, 28));
+        contentArea.setText("Select an article from the left to read it here.\n\n" +
+            "Use the search bar or category filters above.");
+
+        JScrollPane scroll = new JScrollPane(contentArea);
+        scroll.setBorder(null);
+        scroll.getViewport().setBackground(Theme.BG);
+        p.add(scroll, BorderLayout.CENTER);
+
+        // Admin action bar at bottom of content pane
+        if (isAdmin) {
+            JPanel bar = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 8));
+            bar.setBackground(Theme.SURFACE);
+            bar.setBorder(new MatteBorder(1, 0, 0, 0, Theme.BORDER));
+            JButton btnEdit = Theme.ghostBtn("✏  Edit Article");
+            JButton btnDel  = Theme.dangerBtn("🗑  Delete Article");
+            btnEdit.addActionListener(e -> {
+                int idx = articleList.getSelectedIndex();
+                if (idx < 0 || currentArticles == null) { info("Select an article first."); return; }
+                showEditDialog(currentArticles.get(idx));
+            });
+            btnDel.addActionListener(e -> {
+                           int idx = articleList.getSelectedIndex();
+                if (idx < 0 || currentArticles == null) { info("Select an article first."); return; }
+                Article a = currentArticles.get(idx);
+                int r = JOptionPane.showConfirmDialog(this,
+                    "Delete article \"" + a.getTitle() + "\"?", "Confirm",
+                    JOptionPane.YES_NO_OPTION);
+                if (r == JOptionPane.YES_OPTION) {
+                    articleService.deleteArticle(a.getId());
+                    loadAll();
+                }
+            });
+            bar.add(btnEdit); bar.add(btnDel);
+            p.add(bar, BorderLayout.SOUTH);
+        }
+        return p;
+    }
+
+    // ── Edit / New article dialog ─────────────────────────────────────────────
+    private void showEditDialog(Article existing) {
+        boolean isNew = (existing == null);
+        JDialog dlg = new JDialog((Frame) SwingUtilities.getWindowAncestor(this),
+            isNew ? "New Knowledge Base Article" : "Edit Article", true);
+        dlg.setLocationRelativeTo(this);
+        dlg.getContentPane().setBackground(Theme.SURFACE);
+
+        JPanel form = new JPanel();
+        form.setBackground(Theme.SURFACE);
+        form.setLayout(new BoxLayout(form, BoxLayout.Y_AXIS));
+        form.setBorder(new EmptyBorder(24, 28, 16, 28));
+
+        JLabel hdr = Theme.label(isNew ? "New Article" : "Edit Article", Theme.FONT_H2, Theme.TEXT);
+        hdr.setAlignmentX(LEFT_ALIGNMENT);
+
+        JTextField tfTitle = Theme.field();
+        JTextField tfCat   = Theme.field();
+        JTextArea  taBody  = Theme.textArea(10);
+        JScrollPane bodyScroll = new JScrollPane(taBody);
+        bodyScroll.setBorder(new LineBorder(Theme.BORDER, 1));
+        bodyScroll.setMaximumSize(new Dimension(Integer.MAX_VALUE, 200));
+        bodyScroll.setAlignmentX(LEFT_ALIGNMENT);
+
+        if (!isNew) {
+            tfTitle.setText(existing.getTitle());
+            tfCat.setText(existing.getCategory());
+            taBody.setText(existing.getContent());
+        }
+
+        JLabel lblErr = Theme.label("", Theme.FONT_SMALL, Theme.DANGER);
+        lblErr.setAlignmentX(LEFT_ALIGNMENT);
+
+        JButton save = isNew ? Theme.successBtn("Add Article") : Theme.primaryBtn("Save Changes");
+        save.setAlignmentX(LEFT_ALIGNMENT);
+        save.addActionListener(e -> {
+            String t = tfTitle.getText().trim();
+            String c = tfCat.getText().trim();
+            String b = taBody.getText().trim();
+            String err = isNew
+                ? articleService.createArticle(t, b, c.isEmpty() ? "General" : c)
+                : articleService.updateArticle(existing.getId(), t, b, c.isEmpty() ? "General" : c);
+            if (err != null) { lblErr.setText("⚠  " + err); return; }
+            loadAll();
+            dlg.dispose();
+        });
+
+        addF(form, "Title",    tfTitle);    form.add(Theme.vgap(12));
+        addF(form, "Category", tfCat);      form.add(Theme.vgap(12));
+        addF(form, "Content",  bodyScroll); form.add(Theme.vgap(10));
+        form.add(save);
+
+        dlg.add(hdr, BorderLayout.NORTH);
+        dlg.add(new JScrollPane(form), BorderLayout.CENTER);
+        dlg.setVisible(true);
+    }
+
+    // ── Data helpers ──────────────────────────────────────────────────────────
+    private void loadAll() {
+        currentArticles = articleService.getAll();
+        populateList(currentArticles);
+    }
+
+    private void doSearch() {
+        String kw = tfSearch.getText().trim();
+        if (kw.isEmpty()) { loadAll(); return; }
+        currentArticles = articleService.search(kw);
+        populateList(currentArticles);
+        if (currentArticles.isEmpty())
+            contentArea.setText("No articles matched \"" + kw + "\". Try a different keyword.");
+    }
 }
