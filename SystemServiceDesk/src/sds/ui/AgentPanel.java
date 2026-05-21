@@ -52,4 +52,95 @@ public class AgentPanel extends JPanel{
         header.add(hl, BorderLayout.WEST);
         add(header, BorderLayout.NORTH);
 
+                // Table
+        tableModel = new DefaultTableModel(COLS, 0) {
+            public boolean isCellEditable(int r, int c) { return false; }
+        };
+        table = new JTable(tableModel);
+
+        int[] widths = {40, 110, 240, 70, 110, 100, 80, 130};
+        for (int i = 0; i < widths.length; i++)
+            table.getColumnModel().getColumn(i).setPreferredWidth(widths[i]);
+
+        table.addMouseListener(new MouseAdapter() {
+            public void mouseClicked(MouseEvent e) {
+                if (e.getClickCount() == 2) showUpdateDialog();
+            }
+        });
+
+        add(Theme.scrollPane(table), BorderLayout.CENTER);
+
+        // Action bar
+        JPanel bar = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 10));
+        bar.setBackground(Theme.SURFACE);
+        bar.setBorder(new MatteBorder(1, 0, 0, 0, Theme.BORDER));
+
+        JComboBox<String> cStatus = Theme.combo(new String[]{
+            "IN_PROGRESS", "RESOLVED", "CLOSED"});
+
+        JButton btnUpdate = Theme.primaryBtn("Update Status");
+        btnUpdate.addActionListener(e -> quickUpdate(cStatus));
+
+        JButton btnResolve = Theme.successBtn("Resolve with Note");
+
+        bar.add(Theme.label("Quick Status:", Theme.FONT_BOLD, Theme.TEXT_MUTE));
+        bar.add(cStatus);
+        bar.add(btnUpdate);
+        bar.add(Theme.hgap(8));
+        bar.add(btnResolve);
+        bar.add(Theme.muted("  or double-click row for details"));
+        add(bar, BorderLayout.SOUTH);
+
+        refresh();
+    }
+
+    public void refresh() {
+        tableModel.setRowCount(0);
+        List<Ticket> list = ticketService.getTicketsByAgent(agent.getId());
+        for (Ticket t : list) {
+            tableModel.addRow(new Object[]{
+                t.getId(), t.getType(), t.getTitle(),
+                t.getPriority().name(), t.getStatus().display(),
+                t.getCreatedByName(), t.getSlaHours() + " hrs",
+                t.getCreatedAtFormatted()
+            });
+        }
+        lblCount.setText(list.size() + " ticket" + (list.size() == 1 ? "" : "s") + " assigned to you");
+    }
+
+    private void quickUpdate(JComboBox<String> cStatus) {
+        int row = table.getSelectedRow();
+        if (row < 0) { info("Select a ticket first."); return; }
+        TicketStatus ns = TicketStatus.valueOf((String) cStatus.getSelectedItem());
+        boolean ok = ticketService.updateStatus(id, ns, agent.getName(), "Quick status update");
+        if (ok) { refresh(); info("Ticket #" + id + " updated to " + ns.display() + "."); }
+        else info("Update failed.");
+    }
+
+    private void showResolveDialog() {
+        int row = table.getSelectedRow();
+        if (row < 0) { info("Select a ticket first."); return; }
+        int id = (int) tableModel.getValueAt(table.convertRowIndexToModel(row), 0);
+
+        JDialog dlg = new JDialog((Frame) SwingUtilities.getWindowAncestor(this),
+            "Resolve Ticket #" + id, true);
+        dlg.setSize(480, 300);
+        dlg.getContentPane().setBackground(Theme.SURFACE);
+        dlg.setLayout(new BorderLayout());
+
+        JPanel p = new JPanel();
+        p.setLayout(new BoxLayout(p, BoxLayout.Y_AXIS));
+        p.setBorder(new EmptyBorder(24, 28, 16, 28));
+
+        JLabel l = Theme.label("Resolution / Fix Summary", Theme.FONT_BOLD, Theme.TEXT_MUTE);
+        l.setAlignmentX(LEFT_ALIGNMENT);
+        ta.setMaximumSize(new Dimension(Integer.MAX_VALUE, 150));
+
+        JLabel lblErr = Theme.label("", Theme.FONT_SMALL, Theme.DANGER);
+        lblErr.setAlignmentX(LEFT_ALIGNMENT);
+
+        JButton ok = Theme.successBtn("Mark Resolved");
+        ok.setAlignmentX(LEFT_ALIGNMENT);
+        ok.addActionListener(e -> {
+        
 }
