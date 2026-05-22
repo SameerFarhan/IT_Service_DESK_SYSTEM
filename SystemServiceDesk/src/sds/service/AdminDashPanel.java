@@ -16,17 +16,18 @@ import java.util.List;
  * @author namishraniga
  */
 public class AdminDashPanel extends JPanel {
-    
+
     private final TicketService ticketService;
     private final UserService   userService;
 
     private JLabel   lblTotal, lblOpen, lblInProg, lblResolved, lblAgents;
-    private JPanel   recentBody;   
+    private JPanel   recentBody;   // rebuilt each refresh — no spacing issues
     private DonutWidget donut;
 
     public AdminDashPanel(TicketService ts, UserService us) {
         this.ticketService = ts;
         this.userService   = us;
+        setBackground(Theme.BG);
         setLayout(new BorderLayout(0, 0));
         buildUI();
     }
@@ -40,6 +41,7 @@ public class AdminDashPanel extends JPanel {
         headerRow.add(header, BorderLayout.CENTER);
 
         JPanel btnRow = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 24));
+        btnRow.setBackground(Theme.BG);
         JButton btnSys = Theme.primaryBtn("System Report");
         JButton btnSLA = Theme.ghostBtn("SLA Report");
         btnSys.addActionListener(e -> showReport("System Report", ticketService.generateSystemReport()));
@@ -75,6 +77,7 @@ public class AdminDashPanel extends JPanel {
         JLabel rTitle = Theme.label("Recent Tickets", Theme.FONT_H2, Theme.TEXT);
         recentBody = new JPanel();
         recentBody.setBackground(Theme.SURFACE);
+        recentBody.setLayout(new BoxLayout(recentBody, BoxLayout.Y_AXIS));
         JScrollPane rScroll = new JScrollPane(recentBody);
         rScroll.setBorder(null);
         rScroll.getViewport().setBackground(Theme.SURFACE);
@@ -83,6 +86,7 @@ public class AdminDashPanel extends JPanel {
 
         // Donut chart
         JPanel donutCard = Theme.card();
+        donutCard.setLayout(new BorderLayout(0, 10));
         donutCard.add(Theme.label("Ticket Distribution", Theme.FONT_H2, Theme.TEXT), BorderLayout.NORTH);
         donut = new DonutWidget();
         donutCard.add(donut, BorderLayout.CENTER);
@@ -144,6 +148,7 @@ public class AdminDashPanel extends JPanel {
 
         String statusTxt = t.getStatus().display();
         Color  statusClr = Theme.statusColor(t.getStatus().name());
+        JLabel status = Theme.label(statusTxt, Theme.FONT_SMALL, statusClr);
         status.setHorizontalAlignment(SwingConstants.RIGHT);
         status.setPreferredSize(new Dimension(90, 20));
 
@@ -152,15 +157,17 @@ public class AdminDashPanel extends JPanel {
         row.add(status, BorderLayout.EAST);
         return row;
     }
-    
-        // ── Stat card helpers ─────────────────────────────────────────────────────
-    private JPanel statCard(JLabel val, String caption, String emoji) {
+
+    // ── Stat card helpers ─────────────────────────────────────────────────────
+    private JPanel statCard(JLabel val, String caption) {
         JPanel p = Theme.card();
         p.setLayout(new BoxLayout(p, BoxLayout.Y_AXIS));
+        JLabel ic = new JLabel(emoji, SwingConstants.CENTER);
         ic.setFont(new Font("Segoe UI Emoji", Font.PLAIN, 22));
         ic.setAlignmentX(CENTER_ALIGNMENT);
         val.setFont(new Font("Segoe UI", Font.BOLD, 32));
         val.setAlignmentX(CENTER_ALIGNMENT);
+        JLabel cap = Theme.muted(caption);
         cap.setAlignmentX(CENTER_ALIGNMENT);
         p.add(Box.createVerticalGlue());
         p.add(ic); p.add(Theme.vgap(6));
@@ -208,11 +215,12 @@ public class AdminDashPanel extends JPanel {
         ta.setEditable(false);
         ta.setFont(Theme.FONT_MONO);
         ta.setBackground(Theme.SURFACE);
+        ta.setForeground(Theme.TEXT);
         ta.setBorder(new EmptyBorder(20, 24, 20, 24));
 
         d.add(Theme.scrollPane(ta), BorderLayout.CENTER);
-        
-                JPanel bp = new JPanel(new FlowLayout(FlowLayout.RIGHT, 16, 10));
+
+        JPanel bp = new JPanel(new FlowLayout(FlowLayout.RIGHT, 16, 10));
         bp.setBackground(Theme.SURFACE);
         JButton close = Theme.ghostBtn("Close");
         close.addActionListener(e -> d.dispose());
@@ -283,6 +291,7 @@ public class AdminDashPanel extends JPanel {
                 g2.drawString("total", (getWidth() - g2.getFontMetrics().stringWidth("total")) / 2,
                     y + sz / 2 + 24);
             }
+            // Legend
             String[] lbls = {"Open", "In Progress", "Resolved", "Closed"};
             int[] vals2 = {open, inProg, resolved, closed};
             int ly = y + sz + 16, lx = 8;
