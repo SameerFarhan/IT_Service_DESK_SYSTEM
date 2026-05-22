@@ -212,4 +212,91 @@ public class AdminDashPanel extends JPanel {
 
         d.add(Theme.scrollPane(ta), BorderLayout.CENTER);
         
+                JPanel bp = new JPanel(new FlowLayout(FlowLayout.RIGHT, 16, 10));
+        bp.setBackground(Theme.SURFACE);
+        JButton close = Theme.ghostBtn("Close");
+        close.addActionListener(e -> d.dispose());
+        bp.add(close);
+        d.add(bp, BorderLayout.SOUTH);
+        d.setVisible(true);
+    }
+
+    private String truncate(String s, int max) {
+        return s != null && s.length() > max ? s.substring(0, max - 1) + "…" : s;
+    }
+
+    public static Color statusColor(String status) {
+        if (status == null) return Theme.TEXT_MUTE;
+        return switch (status) {
+            case "OPEN"        -> Theme.DANGER;
+            case "IN_PROGRESS" -> Theme.WARNING;
+            case "RESOLVED"    -> Theme.SUCCESS;
+            case "CLOSED"      -> Theme.TEXT_MUTE;
+            default            -> Theme.TEXT;
+        };
+    }
+
+    // ── Donut widget ──────────────────────────────────────────────────────────
+    static class DonutWidget extends JPanel {
+        private int open, inProg, resolved, closed;
+        private final Color[] COLORS = {Theme.DANGER, Theme.WARNING, Theme.SUCCESS, Theme.TEXT_MUTE};
+
+        DonutWidget() { setBackground(Theme.SURFACE); setOpaque(false); }
+
+        void setCounts(int o, int i, int r, int c) {
+            open=o; inProg=i; resolved=r; closed=c; repaint();
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            super.paintComponent(g);
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            int total = open + inProg + resolved + closed;
+            int sz    = Math.min(getWidth(), getHeight()) - 60;
+            if (sz < 30) { g2.dispose(); return; }
+            int x = (getWidth() - sz) / 2, y = 10;
+
+            if (total == 0) {
+                g2.setColor(Theme.BORDER);
+                g2.setStroke(new BasicStroke(26f));
+                g2.drawOval(x, y, sz, sz);
+            } else {
+                int[] vals = {open, inProg, resolved, closed};
+                double startAngle = 90;
+                for (int i = 0; i < vals.length; i++) {
+                    if (vals[i] == 0) continue;
+                    double sweep = 360.0 * vals[i] / total;
+                    g2.setColor(COLORS[i]);
+                    g2.setStroke(new BasicStroke(26f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER));
+                    g2.drawArc(x, y, sz, sz, (int) startAngle, -(int) sweep);
+                    startAngle -= sweep;
+                }
+                // Centre label
+                g2.setColor(Theme.TEXT);
+                g2.setFont(new Font("Segoe UI", Font.BOLD, 22));
+                String t = String.valueOf(total);
+                FontMetrics fm = g2.getFontMetrics();
+                g2.drawString(t, (getWidth() - fm.stringWidth(t)) / 2, y + sz / 2 + 8);
+                g2.setFont(Theme.FONT_SMALL);
+                g2.setColor(Theme.TEXT_MUTE);
+                g2.drawString("total", (getWidth() - g2.getFontMetrics().stringWidth("total")) / 2,
+                    y + sz / 2 + 24);
+            }
+            String[] lbls = {"Open", "In Progress", "Resolved", "Closed"};
+            int[] vals2 = {open, inProg, resolved, closed};
+            int ly = y + sz + 16, lx = 8;
+            for (int i = 0; i < 4; i++) {
+                g2.setColor(COLORS[i]);
+                g2.fillRoundRect(lx, ly, 10, 10, 4, 4);
+                g2.setColor(Theme.TEXT_MUTE);
+                g2.setFont(Theme.FONT_SMALL);
+                String leg = lbls[i] + " (" + vals2[i] + ")";
+                g2.drawString(leg, lx + 14, ly + 10);
+                lx += g2.getFontMetrics().stringWidth(leg) + 22;
+                if (lx > getWidth() - 80) { lx = 8; ly += 18; }
+            }
+            g2.dispose();
+        }
+    }
 }
