@@ -112,5 +112,104 @@ public class AdminDashPanel extends JPanel {
 
         recentBody.removeAll();
         List<Ticket> all = ticketService.getAllTickets();
+        int limit = Math.min(8, all.size());
+        if (limit == 0) {
+            JLabel empty = Theme.muted("No tickets yet.");
+            empty.setBorder(new EmptyBorder(12, 4, 4, 4));
+            recentBody.add(empty);
+        } else {
+            for (int i = 0; i < limit; i++) {
+                recentBody.add(recentRow(all.get(i)));
+            }
+        }
+        recentBody.revalidate();
+        recentBody.repaint();
+
+        donut.setCounts(c[0], c[1], c[2], c[3]);
+    }
+
+    private JPanel recentRow(Ticket t) {
+        JPanel row = new JPanel(new BorderLayout(8, 0));
+        row.setOpaque(false);
+        row.setBorder(new CompoundBorder(
+            new MatteBorder(0, 0, 1, 0, Theme.BORDER),
+            new EmptyBorder(7, 4, 7, 4)
+        ));
+        row.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
+
+        JLabel id   = Theme.label("#" + t.getId(), Theme.FONT_BOLD, Theme.ACCENT);
+        id.setPreferredSize(new Dimension(36, 20));
+
+        JLabel name = Theme.label(truncate(t.getTitle(), 28), Theme.FONT_BODY, Theme.TEXT);
+
+        String statusTxt = t.getStatus().display();
+        Color  statusClr = Theme.statusColor(t.getStatus().name());
+        status.setHorizontalAlignment(SwingConstants.RIGHT);
+        status.setPreferredSize(new Dimension(90, 20));
+
+        row.add(id, BorderLayout.WEST);
+        row.add(name, BorderLayout.CENTER);
+        row.add(status, BorderLayout.EAST);
+        return row;
+    }
     
+        // ── Stat card helpers ─────────────────────────────────────────────────────
+    private JPanel statCard(JLabel val, String caption, String emoji) {
+        JPanel p = Theme.card();
+        p.setLayout(new BoxLayout(p, BoxLayout.Y_AXIS));
+        ic.setFont(new Font("Segoe UI Emoji", Font.PLAIN, 22));
+        ic.setAlignmentX(CENTER_ALIGNMENT);
+        val.setFont(new Font("Segoe UI", Font.BOLD, 32));
+        val.setAlignmentX(CENTER_ALIGNMENT);
+        cap.setAlignmentX(CENTER_ALIGNMENT);
+        p.add(Box.createVerticalGlue());
+        p.add(ic); p.add(Theme.vgap(6));
+        p.add(val); p.add(Theme.vgap(4));
+        p.add(cap); p.add(Box.createVerticalGlue());
+        return p;
+    }
+
+    private JLabel statValue(String text, Color color) {
+        JLabel l = new JLabel(text, SwingConstants.CENTER);
+        l.setForeground(color);
+        return l;
+    }
+
+    // ── Reports ───────────────────────────────────────────────────────────────
+    private void showSLAReport() {
+        List<Ticket> all = ticketService.getAllTickets();
+        StringBuilder sb = new StringBuilder();
+        sb.append(String.format("%-6s %-22s %-16s %8s   %s%n",
+            "ID", "Title", "Type", "SLA(hrs)", "Status"));
+        sb.append("─".repeat(72)).append("\n");
+        if (all.isEmpty()) {
+            sb.append("No tickets in system.\n");
+        } else {
+            for (Ticket t : all) {
+                sb.append(String.format("#%-5d %-22s %-16s %8d   %s%n",
+                    t.getId(),
+                    truncate(t.getTitle(), 22),
+                    truncate(t.getType(), 16),
+                    t.getSlaHours(),
+                    t.getStatus().display()));
+            }
+        }
+        showReport("SLA Compliance Report", sb.toString());
+    }
+
+    private void showReport(String title, String content) {
+        JDialog d = new JDialog((Frame) SwingUtilities.getWindowAncestor(this), title, true);
+        d.setSize(640, 460);
+        d.setLocationRelativeTo(this);
+        d.getContentPane().setBackground(Theme.SURFACE);
+        d.setLayout(new BorderLayout());
+
+        JTextArea ta = new JTextArea(content);
+        ta.setEditable(false);
+        ta.setFont(Theme.FONT_MONO);
+        ta.setBackground(Theme.SURFACE);
+        ta.setBorder(new EmptyBorder(20, 24, 20, 24));
+
+        d.add(Theme.scrollPane(ta), BorderLayout.CENTER);
+        
 }
