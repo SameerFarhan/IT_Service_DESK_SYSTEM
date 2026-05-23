@@ -27,6 +27,9 @@ public class UserDAO {
     public UserDAO() {
         this.conn = DatabaseManager.getInstance().getConnection();
     }
+    public UserDAO(DatabaseManager db) {
+        this.conn = db.getConnection();
+    }
 
     public User findByCredentials(String username, String password) {
         String sql = "SELECT * FROM USERS WHERE username = ? AND password = ?";
