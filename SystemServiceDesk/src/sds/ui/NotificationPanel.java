@@ -153,3 +153,43 @@ public class NotificationPanel extends JDialog {
         msg.setFont(n.isRead() ? Theme.FONT_BODY : Theme.FONT_BOLD);
         msg.setForeground(n.isRead() ? Theme.TEXT_MUTE : Theme.TEXT);    
 }
+    
+       JLabel time = Theme.muted(n.getTimeFormatted());
+        time.setFont(Theme.FONT_SMALL);
+
+        textCol.add(msg);
+        textCol.add(Theme.vgap(3));
+        textCol.add(time);
+
+        row.add(textCol, BorderLayout.CENTER);
+
+        // Mark-read on click
+        if (!n.isRead()) {
+            row.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+            row.addMouseListener(new MouseAdapter() {
+                public void mouseClicked(MouseEvent e) {
+                    refresh();
+                    onRead.run();
+                }
+                public void mouseEntered(MouseEvent e) { row.setBackground(new Color(40, 58, 80)); }
+                public void mouseExited(MouseEvent e)  { row.setBackground(new Color(30, 45, 65)); }
+            });
+        }
+
+        return row;
+    }
+
+
+    public void showBelow(Component anchor) {
+        refresh();
+        Point p = anchor.getLocationOnScreen();
+        int x = p.x + anchor.getWidth() - getWidth();
+        int y = p.y + anchor.getHeight() + 4;
+        setLocation(x, y);
+        setVisible(true);
+        toFront();
+    }
+
+    private String escHtml(String s) {
+        return s == null ? "" : s.replace("&","&amp;").replace("<","&lt;").replace(">","&gt;");
+    }
