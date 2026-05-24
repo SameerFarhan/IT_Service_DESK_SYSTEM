@@ -18,27 +18,29 @@ import sds.service.NotificationService;
  * @author namishraniga
  */
 public class NotificationPanel extends JDialog {
-        private final int                 userId;
+
+    private final int                 userId;
     private final NotificationService notifService;
-    private final Runnable            onRead;   
+    private final Runnable            onRead;   // callback to refresh the bell badge
 
     private JPanel listPanel;
     private JLabel lblHeader;
 
     public NotificationPanel(Frame owner, int userId,
                              NotificationService ns, Runnable onRead) {
-        super(owner, false); 
+        super(owner, false); // non-modal so user can keep working
         this.userId      = userId;
         this.notifService = ns;
         this.onRead       = onRead;
 
         setUndecorated(true);
-        setBackground(new Color(0, 0, 0, 0)); 
+        setBackground(new Color(0, 0, 0, 0)); // transparent root
         buildUI();
     }
 
     private void buildUI() {
         JPanel root = new JPanel(new BorderLayout());
+        root.setBackground(Theme.SURFACE);
         root.setBorder(new CompoundBorder(
             new LineBorder(Theme.BORDER, 1, true),
             new EmptyBorder(0, 0, 0, 0)
@@ -48,6 +50,7 @@ public class NotificationPanel extends JDialog {
         // ── Header ──
         JPanel header = new JPanel(new BorderLayout());
         header.setBackground(Theme.SURFACE2);
+        header.setBorder(new CompoundBorder(
             new MatteBorder(0, 0, 1, 0, Theme.BORDER),
             new EmptyBorder(12, 16, 12, 12)
         ));
@@ -62,7 +65,10 @@ public class NotificationPanel extends JDialog {
         btnMarkAll.setFont(Theme.FONT_SMALL);
         btnMarkAll.addActionListener(e -> { notifService.markAllRead(userId); refresh(); onRead.run(); });
 
-                int r = JOptionPane.showConfirmDialog(this,
+        JButton btnClear = Theme.dangerBtn("Clear all");
+        btnClear.setFont(Theme.FONT_SMALL);
+        btnClear.addActionListener(e -> {
+            int r = JOptionPane.showConfirmDialog(this,
                 "Clear all notifications?", "Confirm", JOptionPane.YES_NO_OPTION);
             if (r == JOptionPane.YES_OPTION) {
                 notifService.clearAll(userId); refresh(); onRead.run();
@@ -73,6 +79,7 @@ public class NotificationPanel extends JDialog {
         btnClose.setFont(Theme.FONT_SMALL);
         btnClose.setBackground(Theme.SURFACE2);
         btnClose.setForeground(Theme.TEXT_MUTE);
+        btnClose.setFocusPainted(false);
         btnClose.setBorderPainted(false);
         btnClose.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         btnClose.addActionListener(e -> setVisible(false));
@@ -97,7 +104,7 @@ public class NotificationPanel extends JDialog {
         setContentPane(root);
         pack();
     }
-        
+
     public void refresh() {
         listPanel.removeAll();
         List<Notification> list = notifService.getForUser(userId);
@@ -151,16 +158,16 @@ public class NotificationPanel extends JDialog {
         JLabel msg = new JLabel("<html><body style='width:270px'>" +
             escHtml(n.getMessage()) + "</body></html>");
         msg.setFont(n.isRead() ? Theme.FONT_BODY : Theme.FONT_BOLD);
-        msg.setForeground(n.isRead() ? Theme.TEXT_MUTE : Theme.TEXT);    
-}
-    
-       JLabel time = Theme.muted(n.getTimeFormatted());
+        msg.setForeground(n.isRead() ? Theme.TEXT_MUTE : Theme.TEXT);
+
+        JLabel time = Theme.muted(n.getTimeFormatted());
         time.setFont(Theme.FONT_SMALL);
 
         textCol.add(msg);
         textCol.add(Theme.vgap(3));
         textCol.add(time);
 
+        row.add(icon, BorderLayout.WEST);
         row.add(textCol, BorderLayout.CENTER);
 
         // Mark-read on click
@@ -168,6 +175,7 @@ public class NotificationPanel extends JDialog {
             row.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
             row.addMouseListener(new MouseAdapter() {
                 public void mouseClicked(MouseEvent e) {
+                    notifService.markRead(n.getId());
                     refresh();
                     onRead.run();
                 }
@@ -178,7 +186,6 @@ public class NotificationPanel extends JDialog {
 
         return row;
     }
-
 
     public void showBelow(Component anchor) {
         refresh();
@@ -193,3 +200,4 @@ public class NotificationPanel extends JDialog {
     private String escHtml(String s) {
         return s == null ? "" : s.replace("&","&amp;").replace("<","&lt;").replace(">","&gt;");
     }
+}
