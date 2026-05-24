@@ -24,6 +24,10 @@ public class ArticleDAO {
     public ArticleDAO() {
         this.conn = DatabaseManager.getInstance().getConnection();
     }
+    
+    public ArticleDAO(DatabaseManager db) {
+        this.conn = db.getConnection();
+    }
 
     public List<Article> findAll() {
         List<Article> list = new ArrayList<>();
