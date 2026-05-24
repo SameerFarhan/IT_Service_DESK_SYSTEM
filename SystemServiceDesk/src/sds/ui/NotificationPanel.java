@@ -2,7 +2,7 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-package sds.service;
+package sds.ui;
 
 import sds.model.Notification;
 import sds.service.NotificationService;
@@ -11,6 +11,7 @@ import javax.swing.border.*;
 import java.awt.*;
 import java.awt.event.*;
 import java.util.List;
+import sds.service.NotificationService;
 
 /**
  *
@@ -96,4 +97,59 @@ public class NotificationPanel extends JDialog {
         setContentPane(root);
         pack();
     }
+        
+    public void refresh() {
+        listPanel.removeAll();
+        List<Notification> list = notifService.getForUser(userId);
+
+        int unread = (int) list.stream().filter(n -> !n.isRead()).count();
+        lblHeader.setText("Notifications" + (unread > 0 ? "  (" + unread + " new)" : ""));
+
+        if (list.isEmpty()) {
+            JLabel empty = Theme.muted("No notifications yet.");
+            empty.setBorder(new EmptyBorder(24, 20, 24, 20));
+            empty.setAlignmentX(LEFT_ALIGNMENT);
+            listPanel.add(empty);
+        } else {
+            for (Notification n : list) {
+                listPanel.add(buildRow(n));
+            }
+        }
+
+        listPanel.revalidate();
+        listPanel.repaint();
+    }
+
+    private JPanel buildRow(Notification n) {
+        JPanel row = new JPanel(new BorderLayout(10, 0));
+        row.setBackground(n.isRead() ? Theme.SURFACE : new Color(30, 45, 65));
+        row.setBorder(new CompoundBorder(
+            new MatteBorder(0, 0, 1, 0, Theme.BORDER),
+            new EmptyBorder(12, 14, 12, 14)
+        ));
+        row.setMaximumSize(new Dimension(Integer.MAX_VALUE, 80));
+
+        // Coloured left accent bar for unread
+        if (!n.isRead()) {
+            JPanel accent = new JPanel();
+            accent.setBackground(Theme.ACCENT);
+            accent.setPreferredSize(new Dimension(3, 0));
+            row.add(accent, BorderLayout.WEST);
+        }
+
+        // Icon
+        JLabel icon = new JLabel(n.icon());
+        icon.setFont(new Font("Segoe UI Emoji", Font.PLAIN, 18));
+        icon.setVerticalAlignment(SwingConstants.TOP);
+        icon.setBorder(new EmptyBorder(0, 6, 0, 6));
+
+        // Message + time
+        JPanel textCol = new JPanel();
+        textCol.setOpaque(false);
+        textCol.setLayout(new BoxLayout(textCol, BoxLayout.Y_AXIS));
+
+        JLabel msg = new JLabel("<html><body style='width:270px'>" +
+            escHtml(n.getMessage()) + "</body></html>");
+        msg.setFont(n.isRead() ? Theme.FONT_BODY : Theme.FONT_BOLD);
+        msg.setForeground(n.isRead() ? Theme.TEXT_MUTE : Theme.TEXT);    
 }
