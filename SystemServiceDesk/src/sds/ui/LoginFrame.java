@@ -8,7 +8,6 @@ import sds.service.UserService;
 import javax.swing.*;
 import javax.swing.border.*;
 import java.awt.*;
-import java.awt.event.*;
 /**
  *
  * @author namishraniga
@@ -29,9 +28,10 @@ public class LoginFrame extends JFrame {
         getContentPane().setBackground(Theme.BG);
         setLayout(new GridBagLayout());
         add(buildCard());
+    }
         
 
-    private JPanel buildCard() {
+    public JPanel buildCard() {
         // GridBagLayout guarantees every row is exactly the same width —
         // the root cause of the previous misalignment was BoxLayout's
         // inconsistent handling of mixed CENTER/LEFT alignment components.

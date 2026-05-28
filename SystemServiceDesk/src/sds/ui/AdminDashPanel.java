@@ -2,7 +2,7 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-package sds.service;
+package sds.ui;
 
 import sds.model.Ticket;
 import sds.service.*;
@@ -10,6 +10,8 @@ import javax.swing.*;
 import javax.swing.border.*;
 import java.awt.*;
 import java.util.List;
+import sds.service.TicketService;
+import sds.service.UserService;
 
 /**
  *
@@ -60,12 +62,12 @@ public class AdminDashPanel extends JPanel {
         lblInProg   = statValue("0", Theme.WARNING);
         lblResolved = statValue("0", Theme.SUCCESS);
         lblAgents   = statValue("0", new Color(167, 139, 250));
-
-        cards.add(statCard(lblTotal,    "Total Tickets"));
-        cards.add(statCard(lblOpen,     "Open"));
-        cards.add(statCard(lblInProg,   "In Progress"));
-        cards.add(statCard(lblResolved, "Resolved"));
-        cards.add(statCard(lblAgents,   "Active Agents"));
+        
+        cards.add(statCard(lblTotal,    "Total Tickets", "📋"));
+        cards.add(statCard(lblOpen,     "Open",          "🔴"));
+        cards.add(statCard(lblInProg,   "In Progress",   "🟡"));
+        cards.add(statCard(lblResolved, "Resolved",      "🟢"));
+        cards.add(statCard(lblAgents,   "Active Agents", "👤"));
 
         // ── Lower half ──
         JPanel lower = new JPanel(new GridLayout(1, 2, 12, 0));
@@ -159,7 +161,7 @@ public class AdminDashPanel extends JPanel {
     }
 
     // ── Stat card helpers ─────────────────────────────────────────────────────
-    private JPanel statCard(JLabel val, String caption) {
+private JPanel statCard(JLabel val, String caption, String emoji) {
         JPanel p = Theme.card();
         p.setLayout(new BoxLayout(p, BoxLayout.Y_AXIS));
         JLabel ic = new JLabel(emoji, SwingConstants.CENTER);
