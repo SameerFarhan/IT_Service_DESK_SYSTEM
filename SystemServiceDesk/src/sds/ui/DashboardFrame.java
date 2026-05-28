@@ -244,5 +244,58 @@ public class DashboardFrame {
             contentArea.add(ticketsPanel, "tickets");
             contentArea.add(usersPanel,   "users");
             contentArea.add(kbPanel,      "kb");
+       
+        
+            
+        } else if ("Agent".equals(currentUser.getRole())) {
+            agentPanel = new AgentPanel((Agent) currentUser, ticketService);
+            kbPanel    = new KBPanel(articleService, false);
+            contentArea.add(agentPanel, "agentTickets");
+            contentArea.add(kbPanel,    "kb");
 
+        } else {
+            submitPanel  = new SubmitTicketPanel((Employee) currentUser, ticketService);
+            ticketsPanel = new TicketsPanel(ticketService, userService, currentUser);
+            kbPanel      = new KBPanel(articleService, false);
+            contentArea.add(ticketsPanel, "tickets");
+            contentArea.add(kbPanel,      "kb");
+        }
+        return contentArea;
+    }
+
+    public void showCard(String card) {
+        activeCard = card;
+        if ("dash".equals(card)         && adminDash    != null) adminDash.refresh();
+        if ("tickets".equals(card)      && ticketsPanel != null) ticketsPanel.refresh();
+        if ("users".equals(card)        && usersPanel   != null) usersPanel.refresh();
+        cardLayout.show(contentArea, card);
+    }
+
+    // ── Notification badge poller (every 10 s) ────────────────────────────────
+    private void startBadgePoller() {
+        refreshBadge();
+        Timer timer = new Timer("notif-poller", true);
+        timer.scheduleAtFixedRate(new TimerTask() {
+            public void run() {
+                SwingUtilities.invokeLater(() -> refreshBadge());
+            }
+        }, 10_000, 10_000);
+    }
+
+    private void refreshBadge() {
+        if (unread > 0) {
+            bellBadge.setText(unread > 9 ? "9+" : String.valueOf(unread));
+            bellBadge.setVisible(true);
+        } else {
+            bellBadge.setVisible(false);
+        }
+    }
+
+    private void confirmExit() {
+        int r = JOptionPane.showConfirmDialog(this,
+            "Exit IT Service Desk?", "Confirm Exit",
+            JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
+        if (r == JOptionPane.YES_OPTION) System.exit(0);
+    }           
+}
 }
