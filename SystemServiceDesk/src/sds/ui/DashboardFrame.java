@@ -17,12 +17,12 @@ import java.util.TimerTask;
  *
  * @author namishraniga
  */
-public class DashboardFrame {
-    public class DashboardFrame extends JFrame {
+public class DashboardFrame extends JFrame {
 
     private final User              currentUser;
     private final JFrame            loginFrame;
     private final UserService       userService     = new UserService();
+    private final TicketService     ticketService   = new TicketService();
     private final ArticleService    articleService  = new ArticleService();
     private final NotificationService notifService  = new NotificationService();
 
@@ -37,6 +37,7 @@ public class DashboardFrame {
 
     // Panels
     private AdminDashPanel   adminDash;
+    private TicketsPanel     ticketsPanel;
     private SubmitTicketPanel submitPanel;
     private AgentPanel       agentPanel;
     private ManageUsersPanel usersPanel;
@@ -46,6 +47,7 @@ public class DashboardFrame {
         this.currentUser = user;
         this.loginFrame  = loginFrame;
 
+        // Register notification service as Observer on the ticket service
         ticketService.addObserver(notifService);
 
         setTitle("IT Service Desk  ·  " + user.getName() + "  [" + user.getRole() + "]");
@@ -71,6 +73,7 @@ public class DashboardFrame {
         split.setDividerSize(1);
         split.setEnabled(false);
         split.setDividerLocation(232);
+        split.setBorder(null);
         split.setBackground(Theme.BORDER);
         add(split, BorderLayout.CENTER);
 
@@ -81,10 +84,11 @@ public class DashboardFrame {
         }
     }
 
-    // Top bar 
+    // ── Top bar ───────────────────────────────────────────────────────────────
     private JPanel buildTopBar() {
         JPanel bar = new JPanel(new BorderLayout());
         bar.setBackground(Theme.SURFACE);
+        bar.setBorder(new CompoundBorder(
             new MatteBorder(0, 0, 1, 0, Theme.BORDER),
             new EmptyBorder(0, 20, 0, 20)
         ));
@@ -107,6 +111,7 @@ public class DashboardFrame {
         bellBtn = new JButton("🔔");
         bellBtn.setFont(new Font("Segoe UI Emoji", Font.PLAIN, 16));
         bellBtn.setBackground(Theme.SURFACE);
+        bellBtn.setForeground(Theme.TEXT);
         bellBtn.setFocusPainted(false);
         bellBtn.setBorderPainted(false);
         bellBtn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
@@ -122,7 +127,8 @@ public class DashboardFrame {
             public void mouseEntered(MouseEvent e) { bellBtn.setBackground(Theme.SURFACE2); }
             public void mouseExited(MouseEvent e)  { bellBtn.setBackground(Theme.SURFACE); }
         });
-        // Badge
+
+        // Badge (unread count bubble)
         JLayeredPane bellLayer = new JLayeredPane();
         bellLayer.setPreferredSize(new Dimension(46, 36));
         bellLayer.setOpaque(false);
@@ -132,6 +138,7 @@ public class DashboardFrame {
                 Graphics2D g2 = (Graphics2D) g.create();
                 g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
                 g2.setColor(Theme.DANGER);
+                g2.fillOval(0, 0, getWidth(), getHeight());
                 g2.dispose();
                 super.paintComponent(g);
             }
@@ -154,11 +161,12 @@ public class DashboardFrame {
         return bar;
     }
 
-    // Nav rail
+    // ── Nav rail ──────────────────────────────────────────────────────────────
     private JPanel buildNavRail() {
         JPanel nav = new JPanel();
         nav.setBackground(Theme.SURFACE);
         nav.setBorder(new MatteBorder(0, 0, 0, 1, Theme.BORDER));
+        nav.setLayout(new BoxLayout(nav, BoxLayout.Y_AXIS));
         nav.setPreferredSize(new Dimension(232, 0));
 
         nav.add(Theme.vgap(16));
@@ -179,6 +187,7 @@ public class DashboardFrame {
                 addNavItem(nav, "📚", "Knowledge Base","kb");
             }
             default -> {
+                addNavItem(nav, "➕", "New Ticket",    "submit");
                 addNavItem(nav, "🎫", "My Tickets",    "tickets");
                 addNavItem(nav, "📚", "Knowledge Base","kb");
             }
@@ -193,6 +202,7 @@ public class DashboardFrame {
             new EmptyBorder(12, 16, 12, 16)
         ));
         footer.setLayout(new BoxLayout(footer, BoxLayout.Y_AXIS));
+        footer.setMaximumSize(new Dimension(232, 64));
         JLabel fn = Theme.label(currentUser.getName(), Theme.FONT_BOLD, Theme.TEXT);
         fn.setAlignmentX(LEFT_ALIGNMENT);
         String extra = currentUser instanceof Employee emp ? emp.getDepartment()
@@ -207,11 +217,13 @@ public class DashboardFrame {
 
     private void addNavItem(JPanel nav, String icon, String label, String card) {
         JButton b = new JButton(icon + "  " + label);
+        b.setFont(Theme.FONT_BODY);
         b.setBackground(Theme.SURFACE);
         b.setForeground(Theme.TEXT_MUTE);
         b.setFocusPainted(false);
         b.setBorderPainted(false);
         b.setHorizontalAlignment(SwingConstants.LEFT);
+        b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         b.setMaximumSize(new Dimension(232, 44));
         b.setPreferredSize(new Dimension(232, 44));
         b.setBorder(new EmptyBorder(0, 18, 0, 0));
@@ -227,10 +239,11 @@ public class DashboardFrame {
         nav.add(b);
     }
 
-    // Content area 
+    // ── Content area ──────────────────────────────────────────────────────────
     private JPanel buildContentArea() {
         contentArea = new JPanel();
         cardLayout  = new CardLayout();
+        contentArea.setLayout(cardLayout);
         contentArea.setBackground(Theme.BG);
 
         boolean admin = "Admin".equals(currentUser.getRole());
@@ -244,9 +257,7 @@ public class DashboardFrame {
             contentArea.add(ticketsPanel, "tickets");
             contentArea.add(usersPanel,   "users");
             contentArea.add(kbPanel,      "kb");
-       
-        
-            
+
         } else if ("Agent".equals(currentUser.getRole())) {
             agentPanel = new AgentPanel((Agent) currentUser, ticketService);
             kbPanel    = new KBPanel(articleService, false);
@@ -257,6 +268,7 @@ public class DashboardFrame {
             submitPanel  = new SubmitTicketPanel((Employee) currentUser, ticketService);
             ticketsPanel = new TicketsPanel(ticketService, userService, currentUser);
             kbPanel      = new KBPanel(articleService, false);
+            contentArea.add(submitPanel,  "submit");
             contentArea.add(ticketsPanel, "tickets");
             contentArea.add(kbPanel,      "kb");
         }
@@ -267,6 +279,7 @@ public class DashboardFrame {
         activeCard = card;
         if ("dash".equals(card)         && adminDash    != null) adminDash.refresh();
         if ("tickets".equals(card)      && ticketsPanel != null) ticketsPanel.refresh();
+        if ("agentTickets".equals(card) && agentPanel   != null) agentPanel.refresh();
         if ("users".equals(card)        && usersPanel   != null) usersPanel.refresh();
         cardLayout.show(contentArea, card);
     }
@@ -283,6 +296,7 @@ public class DashboardFrame {
     }
 
     private void refreshBadge() {
+        int unread = notifService.getUnreadCount(currentUser.getId());
         if (unread > 0) {
             bellBadge.setText(unread > 9 ? "9+" : String.valueOf(unread));
             bellBadge.setVisible(true);
@@ -296,6 +310,5 @@ public class DashboardFrame {
             "Exit IT Service Desk?", "Confirm Exit",
             JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
         if (r == JOptionPane.YES_OPTION) System.exit(0);
-    }           
-}
+    }
 }
