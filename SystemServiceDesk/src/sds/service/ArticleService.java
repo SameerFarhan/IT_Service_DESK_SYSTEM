@@ -37,5 +37,5 @@ public class ArticleService {
         boolean ok = dao.update(id, title.trim(), content.trim(), category.trim());
         return ok ? null : "Failed to update article.";
     }
-}
+
 }

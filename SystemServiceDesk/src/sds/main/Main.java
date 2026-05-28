@@ -38,8 +38,5 @@ public class Main {
                 DatabaseManager.getInstance().shutdown()));
         });
 
-public class Main {
-    public static void main(String[] args) {
-        //updating soon
     }
 }
