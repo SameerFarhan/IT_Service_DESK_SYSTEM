@@ -122,5 +122,81 @@ public class DashboardFrame {
             public void mouseEntered(MouseEvent e) { bellBtn.setBackground(Theme.SURFACE2); }
             public void mouseExited(MouseEvent e)  { bellBtn.setBackground(Theme.SURFACE); }
         });
+        // Badge
+        JLayeredPane bellLayer = new JLayeredPane();
+        bellLayer.setPreferredSize(new Dimension(46, 36));
+        bellLayer.setOpaque(false);
+        bellBtn.setBounds(0, 0, 36, 36);
+        bellBadge = new JLabel("", SwingConstants.CENTER) {
+            @Override protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setColor(Theme.DANGER);
+                g2.dispose();
+                super.paintComponent(g);
+            }
+        };
+        bellBadge.setFont(new Font("Segoe UI", Font.BOLD, 9));
+        bellBadge.setForeground(Color.WHITE);
+        bellBadge.setBounds(22, 0, 18, 18);
+        bellBadge.setVisible(false);
+
+        bellLayer.add(bellBtn, JLayeredPane.DEFAULT_LAYER);
+        bellLayer.add(bellBadge, JLayeredPane.PALETTE_LAYER);
+        right.add(bellLayer);
+        right.add(Theme.hgap(4));
+
+        JButton logout = Theme.dangerBtn("Logout");
+        logout.addActionListener(e -> { dispose(); loginFrame.setVisible(true); });
+        right.add(logout);
+
+        bar.add(right, BorderLayout.EAST);
+        return bar;
+    }
+
+    // Nav rail
+    private JPanel buildNavRail() {
+        JPanel nav = new JPanel();
+        nav.setBackground(Theme.SURFACE);
+        nav.setBorder(new MatteBorder(0, 0, 0, 1, Theme.BORDER));
+        nav.setPreferredSize(new Dimension(232, 0));
+
+        nav.add(Theme.vgap(16));
+        JLabel sec = Theme.muted("  NAVIGATION");
+        sec.setFont(new Font("Segoe UI", Font.BOLD, 10));
+        nav.add(sec);
+        nav.add(Theme.vgap(8));
+
+        switch (currentUser.getRole()) {
+            case "Admin" -> {
+                addNavItem(nav, "📊", "Dashboard",     "dash");
+                addNavItem(nav, "🎫", "All Tickets",   "tickets");
+                addNavItem(nav, "👥", "Manage Users",  "users");
+                addNavItem(nav, "📚", "Knowledge Base","kb");
+            }
+            case "Agent" -> {
+                addNavItem(nav, "📋", "My Tickets",    "agentTickets");
+                addNavItem(nav, "📚", "Knowledge Base","kb");
+            }
+            default -> {
+                addNavItem(nav, "🎫", "My Tickets",    "tickets");
+                addNavItem(nav, "📚", "Knowledge Base","kb");
+            }
+        }
+        nav.add(Box.createVerticalGlue());
+
+        // User footer
+        JPanel footer = new JPanel();
+        footer.setBackground(Theme.SURFACE2);
+        footer.setBorder(new CompoundBorder(
+            new MatteBorder(1, 0, 0, 0, Theme.BORDER),
+            new EmptyBorder(12, 16, 12, 16)
+        ));
+        footer.setLayout(new BoxLayout(footer, BoxLayout.Y_AXIS));
+        JLabel fn = Theme.label(currentUser.getName(), Theme.FONT_BOLD, Theme.TEXT);
+        fn.setAlignmentX(LEFT_ALIGNMENT);
+        String extra = currentUser instanceof Employee emp ? emp.getDepartment()
+                     : currentUser instanceof Agent ag    ? ag.getSpecialty()
+                     : "Administrator";
 
 }
