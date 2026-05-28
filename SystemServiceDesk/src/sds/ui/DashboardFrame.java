@@ -198,5 +198,51 @@ public class DashboardFrame {
         String extra = currentUser instanceof Employee emp ? emp.getDepartment()
                      : currentUser instanceof Agent ag    ? ag.getSpecialty()
                      : "Administrator";
+        JLabel fe = Theme.muted(extra);
+        fe.setAlignmentX(LEFT_ALIGNMENT);
+        footer.add(fn); footer.add(fe);
+        nav.add(footer);
+        return nav;
+    }
+
+    private void addNavItem(JPanel nav, String icon, String label, String card) {
+        JButton b = new JButton(icon + "  " + label);
+        b.setBackground(Theme.SURFACE);
+        b.setForeground(Theme.TEXT_MUTE);
+        b.setFocusPainted(false);
+        b.setBorderPainted(false);
+        b.setHorizontalAlignment(SwingConstants.LEFT);
+        b.setMaximumSize(new Dimension(232, 44));
+        b.setPreferredSize(new Dimension(232, 44));
+        b.setBorder(new EmptyBorder(0, 18, 0, 0));
+        b.addMouseListener(new MouseAdapter() {
+            public void mouseEntered(MouseEvent e) {
+                if (!card.equals(activeCard)) b.setBackground(Theme.SURFACE2);
+            }
+            public void mouseExited(MouseEvent e) {
+                if (!card.equals(activeCard)) b.setBackground(Theme.SURFACE);
+            }
+        });
+        b.addActionListener(e -> showCard(card));
+        nav.add(b);
+    }
+
+    // Content area 
+    private JPanel buildContentArea() {
+        contentArea = new JPanel();
+        cardLayout  = new CardLayout();
+        contentArea.setBackground(Theme.BG);
+
+        boolean admin = "Admin".equals(currentUser.getRole());
+
+        if (admin) {
+            adminDash    = new AdminDashPanel(ticketService, userService);
+            ticketsPanel = new TicketsPanel(ticketService, userService, currentUser);
+            usersPanel   = new ManageUsersPanel(userService);
+            kbPanel      = new KBPanel(articleService, true);
+            contentArea.add(adminDash,    "dash");
+            contentArea.add(ticketsPanel, "tickets");
+            contentArea.add(usersPanel,   "users");
+            contentArea.add(kbPanel,      "kb");
 
 }
