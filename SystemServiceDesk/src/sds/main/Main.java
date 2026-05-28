@@ -37,5 +37,9 @@ public class Main {
             Runtime.getRuntime().addShutdownHook(new Thread(() ->
                 DatabaseManager.getInstance().shutdown()));
         });
+
+public class Main {
+    public static void main(String[] args) {
+        //updating soon
     }
 }

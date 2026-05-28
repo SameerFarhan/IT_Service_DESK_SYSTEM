@@ -27,6 +27,9 @@ public class TicketDAO {
     public TicketDAO() {
         this.conn = DatabaseManager.getInstance().getConnection();
     }
+    public TicketDAO(DatabaseManager db) {
+        this.conn = db.getConnection();
+    }
 
     public int create(Ticket t) {
         String sql = """

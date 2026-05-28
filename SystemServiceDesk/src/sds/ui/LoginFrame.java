@@ -32,6 +32,8 @@ public class LoginFrame extends JFrame {
         
 
     public JPanel buildCard() {
+    }
+    private JPanel buildCard() {
         // GridBagLayout guarantees every row is exactly the same width —
         // the root cause of the previous misalignment was BoxLayout's
         // inconsistent handling of mixed CENTER/LEFT alignment components.

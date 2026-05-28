@@ -10,6 +10,7 @@ import sds.dao.TicketDAO;
 import sds.enums.Priority;
 import sds.enums.TicketStatus;
 import sds.model.Ticket;
+import sds.dao.UserDAO;
 
 /**
  *
@@ -22,6 +23,10 @@ public class TicketService {
 
     public TicketService()              { this.dao = new TicketDAO(); }
     public TicketService(TicketDAO dao) { this.dao = dao; }
+    
+    public TicketService(TicketDAO ticketDAO, UserDAO userDAO) {
+        this.dao = ticketDAO;
+    }
 
     public void addObserver(TicketEventObserver o)    { observers.add(o); }
     public void removeObserver(TicketEventObserver o) { observers.remove(o); }
