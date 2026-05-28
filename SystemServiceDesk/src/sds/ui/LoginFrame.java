@@ -8,7 +8,6 @@ import sds.service.UserService;
 import javax.swing.*;
 import javax.swing.border.*;
 import java.awt.*;
-import java.awt.event.*;
 /**
  *
  * @author namishraniga
@@ -29,7 +28,10 @@ public class LoginFrame extends JFrame {
         getContentPane().setBackground(Theme.BG);
         setLayout(new GridBagLayout());
         add(buildCard());
+    }
         
+
+    public JPanel buildCard() {
     }
     private JPanel buildCard() {
         // GridBagLayout guarantees every row is exactly the same width —

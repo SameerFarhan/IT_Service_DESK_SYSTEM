@@ -38,3 +38,4 @@ public class ArticleService {
         return ok ? null : "Failed to update article.";
     }
 }
+}

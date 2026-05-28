@@ -187,6 +187,31 @@ public class Theme {
     }
     
     // ── Table ─────────────────────────────────────────────────────────────────
+public static void styleTable(JTable t) {
+    t.setFont(FONT_BODY);
+    t.setBackground(SURFACE);
+    t.setForeground(TEXT);
+    t.setSelectionBackground(SURFACE2);
+    t.setSelectionForeground(ACCENT);
+    t.setRowHeight(38);
+    t.setShowHorizontalLines(true);
+    t.setShowVerticalLines(false);
+    t.setGridColor(BORDER);
+    t.setFillsViewportHeight(true);
+    t.setIntercellSpacing(new Dimension(0, 0));
+    t.setAutoCreateRowSorter(true);
+
+    JTableHeader h = t.getTableHeader();
+    h.setBackground(SURFACE2);
+    h.setForeground(TEXT_MUTE);
+    h.setFont(FONT_BOLD);
+    h.setBorder(new MatteBorder(0, 0, 1, 0, BORDER));
+    h.setReorderingAllowed(false);
+
+    t.setDefaultRenderer(Object.class, new DefaultTableCellRenderer() {
+        @Override
+        public Component getTableCellRendererComponent(JTable tbl, Object val,
+                boolean sel, boolean focus, int row, int col) {
     public static void styleTable(JTable t) {
         t.setFont(FONT_BODY);
         t.setBackground(SURFACE);
@@ -212,7 +237,28 @@ public class Theme {
             public Component getTableCellRendererComponent(JTable tbl, Object val,
             boolean sel, boolean focus, int row, int col) {
             super.getTableCellRendererComponent(tbl, val, sel, focus, row, col);
+            String s = val == null ? "" : val.toString();
             setBackground(sel ? SURFACE2 : (row % 2 == 0 ? SURFACE : new Color(25, 31, 40)));
+            setForeground(sel ? ACCENT : colorForCell(s));
+            setBorder(new EmptyBorder(0, 12, 0, 12));
+            setFont(FONT_BODY);
+            return this;
+        }
+
+        private Color colorForCell(String s) {
+            return switch (s) {
+                case "HIGH"        -> DANGER;
+                case "MEDIUM"      -> WARNING;
+                case "LOW"         -> SUCCESS;
+                case "OPEN"        -> DANGER;
+                case "IN PROGRESS" -> WARNING;
+                case "RESOLVED"    -> SUCCESS;
+                case "CLOSED"      -> TEXT_MUTE;
+                default            -> TEXT;
+            };
+        }
+    });
+}
             setForeground(sel ? ACCENT : colorForCell(String.valueOf(val)));
            setBorder(new EmptyBorder(0, 12, 0, 12));
             setFont(FONT_BODY);
@@ -330,6 +376,7 @@ public class Theme {
         UIManager.put("MenuItem.selectionBackground",  ACCENT_DIM);
         UIManager.put("MenuItem.selectionForeground",  Color.WHITE);
     }
+}     
 }
 
     

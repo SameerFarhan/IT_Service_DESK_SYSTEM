@@ -62,6 +62,12 @@ public class AdminDashPanel extends JPanel {
         lblInProg   = statValue("0", Theme.WARNING);
         lblResolved = statValue("0", Theme.SUCCESS);
         lblAgents   = statValue("0", new Color(167, 139, 250));
+        
+        cards.add(statCard(lblTotal,    "Total Tickets", "📋"));
+        cards.add(statCard(lblOpen,     "Open",          "🔴"));
+        cards.add(statCard(lblInProg,   "In Progress",   "🟡"));
+        cards.add(statCard(lblResolved, "Resolved",      "🟢"));
+        cards.add(statCard(lblAgents,   "Active Agents", "👤"));
 
         cards.add(statCard(lblTotal,    "Total Tickets"));
         cards.add(statCard(lblOpen,     "Open"));
@@ -161,6 +167,7 @@ public class AdminDashPanel extends JPanel {
     }
 
     // ── Stat card helpers ─────────────────────────────────────────────────────
+private JPanel statCard(JLabel val, String caption, String emoji) {
     private JPanel statCard(JLabel val, String caption) {
         JPanel p = Theme.card();
         p.setLayout(new BoxLayout(p, BoxLayout.Y_AXIS));
