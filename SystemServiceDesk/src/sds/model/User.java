@@ -1,8 +1,7 @@
 package sds.model;
 
-import java.io.Serializable;
 
-public abstract class User implements Serializable {
+public abstract class User{
     protected int id;
     protected String name;
     protected String password;
