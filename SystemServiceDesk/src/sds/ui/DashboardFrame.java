@@ -109,7 +109,9 @@ public class DashboardFrame extends JFrame {
             notifService, this::refreshBadge);
 
         bellBtn = new JButton("🔔");
-        bellBtn.setFont(new Font("Segoe UI Emoji", Font.PLAIN, 16));
+        String emojiFont = System.getProperty("os.name").toLowerCase().contains("mac")
+            ? "Apple Color Emoji" : "Segoe UI Emoji";
+            bellBtn.setFont(new Font(emojiFont, Font.PLAIN, 16));
         bellBtn.setBackground(Theme.SURFACE);
         bellBtn.setForeground(Theme.TEXT);
         bellBtn.setFocusPainted(false);

@@ -48,7 +48,9 @@ public class LoginFrame extends JFrame {
     c.gridy = 0;
 
     JLabel icon = new JLabel("\uD83D\uDDB5", SwingConstants.CENTER);
-    icon.setFont(new Font("Segoe UI Emoji", Font.PLAIN, 42));
+    String emojiFont = System.getProperty("os.name").toLowerCase().contains("mac")
+        ? "Apple Color Emoji" : "Segoe UI Emoji";
+    icon.setFont(new Font(emojiFont, Font.PLAIN, 42));
     card.add(icon, c);
 
     c.gridy++;
