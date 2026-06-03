@@ -32,8 +32,8 @@ public class DashboardFrame extends JFrame {
     private String    activeCard = "";
 
     // Notification bell
-    private JButton          bellBtn;
-    private JLabel           bellBadge;
+    private JButton        bellBtn;
+    private JLabel         bellBadge;
     private NotificationPanel notifPanel;
 
     // Panels
@@ -47,8 +47,6 @@ public class DashboardFrame extends JFrame {
     public DashboardFrame(User user, JFrame loginFrame) {
         this.currentUser = user;
         this.loginFrame  = loginFrame;
-
-       
 
         setTitle("IT Service Desk  ·  " + user.getName() + "  [" + user.getRole() + "]");
         setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
@@ -94,8 +92,44 @@ public class DashboardFrame extends JFrame {
         ));
         bar.setPreferredSize(new Dimension(0, 52));
 
-        JLabel logo = Theme.label("  🖥  IT Service Desk", Theme.FONT_H2, Theme.ACCENT);
-        bar.add(logo, BorderLayout.WEST);
+        JPanel brandLogoPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0)) {
+            @Override
+            protected void paintComponent(Graphics g) {
+                super.paintComponent(g);
+                Graphics2D g2 = (Graphics2D) g;
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                
+                int h = getHeight();
+                int circleSize = 34;
+                int cy = (h - circleSize) / 2;
+                g2.setColor(new Color(37, 99, 235, 40)); 
+                g2.fillOval(0, cy, circleSize, circleSize);
+                
+                g2.setColor(Theme.ACCENT != null ? Theme.ACCENT : Color.WHITE);
+                g2.setStroke(new BasicStroke(2.2f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+                
+                int boxWidth = 18;
+                int boxHeight = 13;
+                int bx = (circleSize - boxWidth) / 2;
+                int by = cy + (circleSize - boxHeight) / 2 - 2;
+                g2.drawRoundRect(bx, by, boxWidth, boxHeight, 3, 3);
+                
+                g2.drawLine(circleSize / 2, by + boxHeight, circleSize / 2, by + boxHeight + 3);
+                g2.drawLine(circleSize / 2 - 5, by + boxHeight + 3, circleSize / 2 + 5, by + boxHeight + 3);
+                
+                g2.setStroke(new BasicStroke(1.5f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+                g2.drawLine(circleSize / 2 - 3, cy + (circleSize / 2) + 1, circleSize / 2 + 3, cy + (circleSize / 2) + 1);
+            }
+        };
+        brandLogoPanel.setOpaque(false);
+        brandLogoPanel.setPreferredSize(new Dimension(185, 52));
+        
+        JLabel logoText = Theme.label("IT Service Desk", Theme.FONT_H2, Theme.TEXT);
+        logoText.setBorder(new EmptyBorder(0, 44, 0, 0)); 
+        
+        brandLogoPanel.setLayout(new OverlayLayout(brandLogoPanel));
+        brandLogoPanel.add(logoText);
+        bar.add(brandLogoPanel, BorderLayout.WEST);
 
         JPanel right = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
         right.setOpaque(false);
@@ -109,15 +143,26 @@ public class DashboardFrame extends JFrame {
             notifService, this::refreshBadge);
 
         bellBtn = new JButton("🔔");
-        String emojiFont = System.getProperty("os.name").toLowerCase().contains("mac")
-            ? "Apple Color Emoji" : "Segoe UI Emoji";
-            bellBtn.setFont(new Font(emojiFont, Font.PLAIN, 16));
+        
+        String os = System.getProperty("os.name").toLowerCase();
+        String emojiFont = "Dialog";
+        if (os.contains("mac")) {
+            emojiFont = "Apple Color Emoji";
+        } else if (os.contains("win")) {
+            emojiFont = "Segoe UI Emoji";
+        } else if (os.contains("nix") || os.contains("nux")) {
+            emojiFont = "Noto Color Emoji";
+        }
+        
+        bellBtn.setFont(new Font(emojiFont, Font.PLAIN, 18));
         bellBtn.setBackground(Theme.SURFACE);
-        bellBtn.setForeground(Theme.TEXT);
         bellBtn.setFocusPainted(false);
         bellBtn.setBorderPainted(false);
+        bellBtn.setContentAreaFilled(false); 
+        bellBtn.setMargin(new Insets(0, 0, 0, 0)); 
         bellBtn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         bellBtn.setPreferredSize(new Dimension(36, 36));
+        
         bellBtn.addActionListener(e -> {
             if (notifPanel.isVisible()) {
                 notifPanel.setVisible(false);
@@ -126,11 +171,17 @@ public class DashboardFrame extends JFrame {
             }
         });
         bellBtn.addMouseListener(new MouseAdapter() {
-            public void mouseEntered(MouseEvent e) { bellBtn.setBackground(Theme.SURFACE2); }
-            public void mouseExited(MouseEvent e)  { bellBtn.setBackground(Theme.SURFACE); }
+            public void mouseEntered(MouseEvent e) { 
+                bellBtn.setOpaque(true);
+                bellBtn.setBackground(Theme.SURFACE2); 
+            }
+            public void mouseExited(MouseEvent e)  { 
+                bellBtn.setOpaque(false);
+                bellBtn.setBackground(Theme.SURFACE); 
+            }
         });
 
-        // Badge (unread count bubble)
+        // Badge (unread count bubble layout panel adjustments)
         JLayeredPane bellLayer = new JLayeredPane();
         bellLayer.setPreferredSize(new Dimension(46, 36));
         bellLayer.setOpaque(false);
