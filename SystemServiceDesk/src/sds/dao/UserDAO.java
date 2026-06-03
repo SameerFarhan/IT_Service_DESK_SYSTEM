@@ -15,7 +15,7 @@ import sds.model.Admin;
 import sds.model.Agent;
 import sds.model.Employee;
 import sds.model.User;
-
+import sds.model.UserFactory;
 /**
  *
  * @author sameerfarhan
@@ -114,18 +114,14 @@ public class UserDAO {
     }
 
     private User mapUser(ResultSet rs) throws SQLException {
-        int    id    = rs.getInt("id");
-        String uname = rs.getString("username");
-        String pass  = rs.getString("password");
-        String role  = rs.getString("role");
-        String email = rs.getString("email");
-        String extra = rs.getString("extra_info");
-        return switch (role) {
-            case "Admin"    -> new Admin(id, uname, pass, email);
-            case "Agent"    -> new Agent(id, uname, pass, email, extra);
-            case "Employee" -> new Employee(id, uname, pass, email, extra);
-            default         -> new Employee(id, uname, pass, email, extra);
-        };
-    }
+    return UserFactory.create(
+        rs.getInt("id"),
+        rs.getString("username"),
+        rs.getString("password"),
+        rs.getString("role"),
+        rs.getString("email"),
+        rs.getString("extra_info")
+    );
+}
 }
 

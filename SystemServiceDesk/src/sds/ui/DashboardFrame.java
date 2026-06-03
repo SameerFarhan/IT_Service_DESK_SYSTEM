@@ -21,10 +21,11 @@ public class DashboardFrame extends JFrame {
 
     private final User              currentUser;
     private final JFrame            loginFrame;
-    private final UserService       userService     = new UserService();
-    private final TicketService     ticketService   = new TicketService();
-    private final ArticleService    articleService  = new ArticleService();
-    private final NotificationService notifService  = new NotificationService();
+    private final ServiceMediator   mediator        = ServiceMediator.getInstance();
+    private final UserService       userService     = mediator.users();
+    private final TicketService     ticketService   = mediator.tickets();
+    private final ArticleService    articleService  = mediator.articles();
+    private final NotificationService notifService  = mediator.notifications();
 
     private JPanel    contentArea;
     private CardLayout cardLayout;
@@ -47,8 +48,7 @@ public class DashboardFrame extends JFrame {
         this.currentUser = user;
         this.loginFrame  = loginFrame;
 
-        // Register notification service as Observer on the ticket service
-        ticketService.addObserver(notifService);
+       
 
         setTitle("IT Service Desk  ·  " + user.getName() + "  [" + user.getRole() + "]");
         setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
